@@ -153,7 +153,7 @@ svg[data-draw].is-pending [data-edge-label] {
 }
 
 /*
- * Evidence marks in the HireLens explainer. The wash sweeps across a quote as
+ * Evidence marks in the CandidLens explainer. The wash sweeps across a quote as
  * its criterion is chosen. The final state is the same with or without motion,
  * and the dotted-to-solid amber underline carries it in forced-colors mode.
  */

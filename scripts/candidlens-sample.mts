@@ -1,17 +1,19 @@
 /**
- * Rebuilds src/data/hirelens-sample.json: the explainer's data.
+ * Rebuilds src/data/candidlens-sample.json: the explainer's data.
  *
- * The scores come from the HireLens production engine via its public demo,
+ * The scores come from the CandidLens production engine via its public demo,
  * not from this repo. The resume, rubric and blind-review masking come from a
- * HireLens checkout, so the explainer shows exactly what HireLens shows.
- * Nothing is written into the HireLens checkout.
+ * CandidLens checkout, so the explainer shows exactly what CandidLens shows.
+ * Nothing is written into the CandidLens checkout. (The current sample was
+ * fetched on 2026-10-15, when the product was still named HireLens.)
  *
  *   1. Save one demo response:
- *        curl -X POST https://hirelens-rosy.vercel.app/api/demo/score \
+ *        curl -X POST https://candidlens.vercel.app/api/demo/score \
  *          -H "content-type: application/json" -d '{"resumeId":"jordan-avery"}' -o demo.json
- *   2. Run with HireLens's own tsx, from its packages/evals directory:
- *        ./node_modules/.bin/tsx <portfolio>/scripts/hirelens-sample.mts \
- *          <hirelens-dir> demo.json <portfolio>/src/data/hirelens-sample.json YYYY-MM-DD
+ *   2. Run with CandidLens's own tsx, from its packages/evals directory, giving
+ *      the released version that answered (e.g. 1.5.0):
+ *        ./node_modules/.bin/tsx <portfolio>/scripts/candidlens-sample.mts \
+ *          <candidlens-dir> demo.json <portfolio>/src/data/candidlens-sample.json YYYY-MM-DD 1.5.0
  *
  * It refuses a response from the demo's heuristic fallback, and it refuses any
  * quote that isn't at its offsets.
@@ -20,11 +22,11 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const [hirelensDir, responsePath, outPath, fetchedAt] = process.argv.slice(2)
-if (!hirelensDir || !responsePath || !outPath || !fetchedAt) {
-  throw new Error('usage: hirelens-sample.mts <hirelens-dir> <demo.json> <out.json> <YYYY-MM-DD>')
+const [candidlensDir, responsePath, outPath, fetchedAt, engineVersion] = process.argv.slice(2)
+if (!candidlensDir || !responsePath || !outPath || !fetchedAt || !engineVersion) {
+  throw new Error('usage: candidlens-sample.mts <candidlens-dir> <demo.json> <out.json> <YYYY-MM-DD> <engine-version>')
 }
-const load = (path: string) => import(pathToFileURL(join(hirelensDir, path)).href)
+const load = (path: string) => import(pathToFileURL(join(candidlensDir, path)).href)
 const { blindView } = await load('packages/core/src/mask/blind.ts')
 const { DEMO_RESUMES, DEMO_RUBRIC } = await load('apps/web/src/lib/demo-data.ts')
 
@@ -55,13 +57,13 @@ const criteria = response.criteria.map((c: any) => {
 
 const fixture = {
   provenance: {
-    source: 'https://hirelens-rosy.vercel.app/api/demo/score',
+    source: 'https://candidlens.vercel.app/api/demo/score',
     request: { resumeId },
     fetchedAt,
     mode: response.mode,
     modelId: response.modelId,
-    hirelensVersion: '1.4.0',
-    note: 'Real output from the HireLens production engine via its public demo. The resume, company and job are fictional, from HireLens apps/web/src/lib/demo-data.ts. blindText is HireLens blindView() on the same text.',
+    engineVersion,
+    note: 'Real output from the CandidLens production engine via its public demo. The resume, company and job are fictional, from CandidLens apps/web/src/lib/demo-data.ts. blindText is CandidLens blindView() on the same text.',
   },
   job: { title: DEMO_RUBRIC.title.replace(' (demo)', ''), company: 'Meridian Pay (fictional)' },
   candidate: { name: resume.name, role: resume.role },

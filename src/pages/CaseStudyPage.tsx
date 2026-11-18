@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react'
-import type { CaseStudy, SourceRef } from '../data/caseStudies'
+import type { CaseStudy, Measured, SourceRef } from '../data/caseStudies'
 import { caseStudies } from '../data/caseStudies'
 import { projectMedia } from '../data/media'
+import { CandidLensExplainer } from '../components/CandidLensExplainer'
 import { CaseMedia } from '../components/CaseMedia'
 import { Diagram } from '../components/Diagram'
 import { Footer } from '../components/Footer'
-import { HireLensExplainer } from '../components/HireLensExplainer'
 import { ForwardArrow } from '../components/Icons'
 import { LinkRow } from '../components/LinkRow'
 import { Poster } from '../components/Poster'
 import { Nav } from '../components/Nav'
 import { SkipLink } from '../components/SkipLink'
 import { TodoMark } from '../components/TodoMark'
-import { isTodo } from '../lib/todo'
+import { isTodo, type Todo } from '../lib/todo'
 import { vt } from '../lib/view-transition'
 
 /**
@@ -20,6 +20,15 @@ import { vt } from '../lib/view-transition'
  * The margin folds inline below 1100px.
  */
 const ROW = 'grid gap-x-10 min-[1100px]:grid-cols-[minmax(0,1fr)_220px]'
+
+/** The distinct sources behind a list of results, each once, with the date it was run. */
+function uniqueSources(results: (Measured | Todo)[]) {
+  const seen = new Map<string, { source: SourceRef; measuredAt: string }>()
+  for (const result of results) {
+    if (!isTodo(result) && !seen.has(result.source.href)) seen.set(result.source.href, { source: result.source, measuredAt: result.measuredAt })
+  }
+  return [...seen.values()]
+}
 
 function Sidenote({ cites, children }: { cites?: SourceRef[]; children?: ReactNode }) {
   if (!cites?.length && !children) return null
@@ -94,6 +103,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                   {study.name}
                 </span>
               </h1>
+              {study.formerly && <p className="u-meta m-0 mt-2 text-fg-subtle">Formerly {study.formerly.name}</p>}
               <p className="m-0 mt-4 max-w-[40ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-snug">{study.tagline}</p>
               <div className="mt-6">
                 <LinkRow links={study.links} />
@@ -147,7 +157,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 One fictional resume, scored by the production engine. Pick a criterion to see the evidence it cited;
                 switch on blind review to see what reviewers get instead.
               </p>
-              <HireLensExplainer />
+              <CandidLensExplainer />
             </CaseSection>
           )}
 
@@ -189,7 +199,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
             <CaseSection index={idx()} title="Evaluation">
               <div className={ROW}>
                 <div>
-                  <p>{study.evaluation.method}</p>
+                  <p className="mt-0 mb-5">{study.evaluation.method}</p>
                   <ul className="m-0 list-none p-0">
                     {study.evaluation.results.map((result, i) =>
                       isTodo(result) ? (
@@ -201,11 +211,21 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                       ) : (
                         <li key={result.label} className="flex justify-between gap-4 border-t border-border py-3">
                           <span>{result.label}</span>
-                          <span className="font-semibold">{result.value}</span>
+                          <span className="shrink-0 font-semibold text-accent">{result.value}</span>
                         </li>
                       ),
                     )}
                   </ul>
+                  {/* Measured numbers only, each with its source and the date it was run. */}
+                  {uniqueSources(study.evaluation.results).map(({ source, measuredAt }) => (
+                    <p key={source.href} className="u-meta m-0 mt-3 text-fg-subtle">
+                      Source:{' '}
+                      <a href={source.href} target="_blank" rel="noopener noreferrer" className="u-link break-all">
+                        {source.label}
+                      </a>
+                      , run <span className="whitespace-nowrap">{measuredAt}</span>
+                    </p>
+                  ))}
                 </div>
                 {study.evaluation.note && <Sidenote>{study.evaluation.note}</Sidenote>}
               </div>

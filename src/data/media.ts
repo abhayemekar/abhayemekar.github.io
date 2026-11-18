@@ -25,13 +25,13 @@ export type ProjectMedia = {
 const posterBase = (slug: string) => `/media/${slug}/poster`
 
 export const projectMedia: Record<string, ProjectMedia> = {
-  hirelens: {
-    poster: posterBase('hirelens'),
-    preview: { src: '/media/hirelens/preview.webp', type: 'image/webp' },
+  candidlens: {
+    poster: posterBase('candidlens'),
+    preview: { src: '/media/candidlens/preview.webp', type: 'image/webp' },
     film: {
       width: 960,
       height: 573,
-      alt: 'Screen recording of the HireLens live demo: a synthetic resume is picked and scored, and each criterion card arrives with its score and rationale beside the resume, its quoted spans highlighted.',
+      alt: 'Screen recording of the CandidLens live demo: a synthetic resume is picked and scored, and each criterion card arrives with its score and rationale beside the resume, its quoted spans highlighted.',
       caption: 'The live demo, recorded: pick a synthetic resume, score it, and read each criterion beside the text it quotes.',
     },
   },

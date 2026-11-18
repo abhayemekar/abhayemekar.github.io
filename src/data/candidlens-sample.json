@@ -7,7 +7,7 @@
     "fetchedAt": "2026-10-15",
     "mode": "llm",
     "modelId": "gemini-2.5-flash",
-    "hirelensVersion": "1.4.0",
+    "engineVersion": "1.4.0",
     "note": "Real output from the HireLens production engine via its public demo. The resume, company and job are fictional, from HireLens apps/web/src/lib/demo-data.ts. blindText is HireLens blindView() on the same text."
   },
   "job": {

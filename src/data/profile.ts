@@ -60,7 +60,7 @@ export const homeSeo = {
   title: 'Abhay Yemekar — AI engineer building agents, RAG and backends',
   description:
     // ≤ 160 characters, so search results show it whole. The title carries the keywords.
-    'Full-stack AI engineer in Pune. Creator of HireLens, open-source candidate ranking where every score cites the resume text behind it.',
+    'Full-stack AI engineer in Pune. Creator of CandidLens, open-source candidate ranking where every score cites the resume text behind it.',
 } as const
 
 /** JSON-LD Person. City-level address only: no street, no postal code, no telephone. */

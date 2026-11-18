@@ -1,9 +1,9 @@
-import sample from '../data/hirelens-sample.json'
+import sample from '../data/candidlens-sample.json'
 
 /**
- * Real HireLens output for the explainer: one fictional resume scored by the
+ * Real CandidLens output for the explainer: one fictional resume scored by the
  * production engine through the live demo. Provenance travels with the data;
- * see src/data/hirelens-sample.json.
+ * see src/data/candidlens-sample.json.
  */
 export type SampleCriterion = {
   key: string
@@ -15,22 +15,22 @@ export type SampleCriterion = {
   evidence: { start: number; end: number; quotedText: string }[]
 }
 
-export const hirelensSample = sample as typeof sample & { criteria: SampleCriterion[] }
+export const candidlensSample = sample as typeof sample & { criteria: SampleCriterion[] }
 
 /*
  * Verify at build time that every quote sits at its offsets, in both the
- * clear and the blind text. This is the same guarantee HireLens makes, and the
+ * clear and the blind text. This is the same guarantee CandidLens makes, and the
  * build fails rather than ship an explainer whose evidence doesn't line up.
  */
-for (const criterion of hirelensSample.criteria) {
+for (const criterion of candidlensSample.criteria) {
   for (const span of criterion.evidence) {
-    if (hirelensSample.resumeText.slice(span.start, span.end) !== span.quotedText) {
-      throw new Error(`hirelens-sample: quote for "${criterion.key}" is not at [${span.start}, ${span.end})`)
+    if (candidlensSample.resumeText.slice(span.start, span.end) !== span.quotedText) {
+      throw new Error(`candidlens-sample: quote for "${criterion.key}" is not at [${span.start}, ${span.end})`)
     }
   }
 }
-if (hirelensSample.blindText.length !== hirelensSample.resumeText.length) {
-  throw new Error('hirelens-sample: blind text must keep every offset')
+if (candidlensSample.blindText.length !== candidlensSample.resumeText.length) {
+  throw new Error('candidlens-sample: blind text must keep every offset')
 }
 
 export type Segment = { text: string; start: number; keys: string[] }

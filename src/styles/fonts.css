@@ -7,7 +7,7 @@
  *
  * v4 type: Instrument Sans for text and headings, at normal width;
  * Instrument Serif Italic for the one accent clause (same foundry, a designed
- * pair); JetBrains Mono only for code-like text (the HireLens explainer, the
+ * pair); JetBrains Mono only for code-like text (the CandidLens explainer, the
  * diagram, offsets). Latin woff2 files: 57.3 + 22.1 + 40.4 KB = 117 KiB, under
  * the 130 KiB budget, and a page downloads only the faces it renders: the
  * home page needs no mono. The Instrument Sans file is the wdth one (width

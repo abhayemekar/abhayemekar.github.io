@@ -1,5 +1,5 @@
 /**
- * Behaviour for the HireLens explainer (src/components/HireLensExplainer.tsx).
+ * Behaviour for the CandidLens explainer (src/components/CandidLensExplainer.tsx).
  * The markup already holds every criterion, rationale and both resume texts.
  * This only switches which one is showing. Loaded on demand by main.ts, so
  * pages without the explainer never download it.

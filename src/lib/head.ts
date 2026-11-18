@@ -1,7 +1,7 @@
 import { profile } from '../data/profile'
 
 export type PageMeta = {
-  /** Root-relative path with a trailing slash, e.g. "/work/hirelens/". */
+  /** Root-relative path with a trailing slash, e.g. "/work/candidlens/". */
   path: string
   title: string
   description: string
@@ -11,6 +11,13 @@ export type PageMeta = {
   jsonLd?: object[]
   /** For the 404 page: kept out of search results, with no canonical URL. */
   noindex?: boolean
+  /**
+   * For an old URL kept after a rename: the root-relative path it now lives at.
+   * The page sends the visitor there at once (a 0-second meta refresh, which
+   * GitHub Pages can't do as a server redirect), and the canonical URL names
+   * the new address.
+   */
+  redirectTo?: string
 }
 
 const escapeAttr = (value: string) =>
@@ -21,10 +28,11 @@ const safeJson = (value: object) => JSON.stringify(value, null, 2).replace(/<\//
 
 /** The per-page <head> tags that replace <!--app-head--> in index.html. */
 export function renderHead(meta: PageMeta): string {
-  const url = `${profile.siteUrl}${meta.path}`
+  const url = `${profile.siteUrl}${meta.redirectTo ?? meta.path}`
   const image = meta.ogImage.startsWith('http') ? meta.ogImage : `${profile.siteUrl}${meta.ogImage}`
 
   const tags = [
+    ...(meta.redirectTo ? [`<meta http-equiv="refresh" content="0; url=${escapeAttr(meta.redirectTo)}" />`] : []),
     `<title>${escapeAttr(meta.title)}</title>`,
     `<meta name="description" content="${escapeAttr(meta.description)}" />`,
     ...(meta.noindex

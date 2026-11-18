@@ -11,7 +11,7 @@ export const about: { lede: string; paragraphs: string[]; personal: string | Tod
 
   paragraphs: [
     'Tools, workflows, AI systems, and small utilities that make someone’s day easier. I start from the root of a problem, simplify it, and shape it into something structured and dependable.',
-    'Most of what I build now follows one rule: the model proposes, and code checks. HireLens won’t count a score whose quote isn’t in the resume. SearchScribe never lets a model write HTML.',
+    'Most of what I build now follows one rule: the model proposes, and code checks. CandidLens won’t count a score whose quote isn’t in the resume. SearchScribe never lets a model write HTML.',
     'Good engineering is clarity, not complexity: predictable behaviour, and decisions I can explain.',
   ],
 

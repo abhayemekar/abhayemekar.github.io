@@ -94,7 +94,7 @@ The browser gets HTML, CSS, fonts and `src/client/main.ts`, about 2 kB gzip of
 plain TypeScript: the theme toggle, the nav's current-section marker, and a fix
 that stops a clicked new-tab link keeping its focus ring. Three more pieces load
 on demand, about 2 kB together:
-- **The HireLens explainer** (`src/client/explainer.ts`), only on pages that
+- **The CandidLens explainer** (`src/client/explainer.ts`), only on pages that
   carry it.
 - **The films** (`src/client/films.ts`), only on case pages with a film.
 - **The motion layer** (`src/client/motion/`: reveals and card previews), after
@@ -113,13 +113,13 @@ in Node.
 ```
 src/data/          all content; editing these needs no markup changes
                    (media.ts = project posters and films; education.ts = schools)
-src/pages/         HomePage, CaseStudyPage, NotFoundPage
+src/pages/         HomePage, CaseStudyPage, NotFoundPage, RedirectPage
 src/components/    sections plus Nav, ProfileLinks, SectionShell, Poster, CaseMedia, Diagram, LinkRow, TodoMark, Icons
 src/client/        the only browser JS: main, theme, active-section, explainer, films
 src/client/motion/ the motion layer: boot, reveals, work-preview
 src/lib/           head.ts (per-page meta), todo.ts (placeholder mechanism)
 src/styles/        globals.css (tokens) + fonts.css (@font-face + fallbacks) + motion.css
-scripts/           prerender, check-budgets, gen-og, gen-assets, gen-media, hirelens-sample.mts
+scripts/           prerender, check-budgets, gen-og, gen-assets, gen-media, candidlens-sample.mts
 public/            site.webmanifest, favicons, og/*.png, media/<slug>/ (generated); robots.txt and CNAME come from the prerender
 index.html         the template: static head tags, inline head script, markers
 docs/              brief, audit, strategy, v4 plan and report, contrast table, mockups, screenshots, media-src (captures)
@@ -135,16 +135,16 @@ keeps the id `work` so old `/#work` links still land.
 
 ## Conventions
 
-### The HireLens explainer
+### The CandidLens explainer
 
-`HireLensExplainer.tsx` renders real HireLens output from
-`src/data/hirelens-sample.json` on the HireLens case page: one fictional resume,
+`CandidLensExplainer.tsx` renders real CandidLens output from
+`src/data/candidlens-sample.json` on the CandidLens case page: one fictional resume,
 scored by the production engine through the public demo. Provenance travels
 inside the JSON.
 
-- `src/lib/hirelens.ts` checks every quote against its offsets at build time, and
+- `src/lib/candidlens.ts` checks every quote against its offsets at build time, and
   the build fails if one is off.
-- Regenerate the sample with `scripts/hirelens-sample.mts` (usage is in its
+- Regenerate the sample with `scripts/candidlens-sample.mts` (usage is in its
   header). Never hand-edit scores or rationales.
 - The prerendered markup holds every criterion and both the clear and the blind
   resume. The script only switches which is shown, so without JS the first
@@ -156,6 +156,16 @@ Never invent a metric or a detail. Put `todo('what is needed')` in the data. It
 renders as a dashed chip in `npm run dev`, is left out of production HTML, and is
 listed as a warning by the prerender. A field that can be missing is typed
 `string | Todo`. Render it through `TodoMark` / `isTodo`.
+
+### Renaming a project
+
+CandidLens was HireLens until v1.5.0 (18 Nov 2026). A rename is data: give the
+case study its new `slug` and `name`, and record the old ones in `formerly`. The
+prerender then keeps the old URL as a redirect page (`RedirectPage.tsx`, a
+0-second meta refresh with the new canonical URL; GitHub Pages has no server
+redirects), and the case page says "Formerly …". Rename `public/media/<slug>/`
+(`npm run gen:media -- <slug>` rebuilds one project) and rerun `npm run gen:og`.
+Keep numbers measured before the rename under the name they were measured with.
 
 ### Design tokens (v4 "Readable")
 

@@ -27,13 +27,14 @@ import { collectTodos } from './lib/todo'
 import { CaseStudyPage } from './pages/CaseStudyPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RedirectPage } from './pages/RedirectPage'
 
 type Route = {
   meta: PageMeta
   element: ReactNode
   /** Output file relative to dist/. Defaults to <path>/index.html. */
   file?: string
-  /** Left out of the sitemap and llms.txt (the 404 page). */
+  /** Left out of the sitemap and llms.txt (the 404 page, redirects). */
   unlisted?: boolean
 }
 
@@ -69,6 +70,26 @@ const routes: Route[] = [
       },
       element: <CaseStudyPage study={study} />,
     }),
+  ),
+  // A renamed project's old URL redirects to its new one, so shared links keep working.
+  ...caseStudies.flatMap((study): Route[] =>
+    study.formerly
+      ? [
+          {
+            meta: {
+              path: `/work/${study.formerly.slug}/`,
+              title: `${study.formerly.name} is now ${study.name} · ${profile.name}`,
+              description: `${study.formerly.name} was renamed ${study.name}. The case study is at its new address.`,
+              ogImage: ogFor(study.slug),
+              ogImageAlt: `${study.name}: ${study.og.subtitle}`,
+              ogType: 'article',
+              redirectTo: `/work/${study.slug}/`,
+            },
+            element: <RedirectPage from={study.formerly.name} to={study.name} href={`/work/${study.slug}/`} />,
+            unlisted: true,
+          },
+        ]
+      : [],
   ),
   {
     meta: {

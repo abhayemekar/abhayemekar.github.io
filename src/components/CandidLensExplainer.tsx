@@ -1,6 +1,6 @@
-import { hirelensSample, segment, shortDate, type SampleCriterion } from '../lib/hirelens'
+import { candidlensSample, segment, shortDate, type SampleCriterion } from '../lib/candidlens'
 
-const { criteria, resumeText, blindText, provenance, candidate, job, overall } = hirelensSample
+const { criteria, resumeText, blindText, provenance, candidate, job, overall } = candidlensSample
 const first = criteria[0] as SampleCriterion
 
 /** One clear or blind copy of the resume, cut at every evidence boundary. */
@@ -30,27 +30,27 @@ function ResumeText({ text, variant }: { text: string; variant: 'clear' | 'blind
 }
 
 /**
- * The signature moment: how HireLens scored one fictional candidate, using
- * real output from its production engine.
+ * The signature moment: how CandidLens scored one fictional candidate, using
+ * real output from its production engine (run while it was still named HireLens).
  *
  * Everything is in the prerendered HTML: every criterion, every rationale and
  * both resume variants. Without JS it shows the first criterion with all
  * evidence underlined. src/client/explainer.ts (loaded only where this
  * component exists) switches criteria and toggles blind review.
  */
-export function HireLensExplainer({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
+export function CandidLensExplainer({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   return (
     <figure
-      id="how-hirelens-scores"
+      id="how-candidlens-scores"
       data-explainer
       aria-labelledby="explainer-title"
       className="m-0 mt-8 scroll-mt-24 rounded-card border border-border bg-bg-elev"
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border px-5 py-4 lg:px-6">
         <Heading id="explainer-title" className="m-0 text-[1.375rem]">
-          How HireLens scored a candidate
+          How CandidLens scored a candidate
         </Heading>
         <button
           type="button"
@@ -133,7 +133,7 @@ export function HireLensExplainer({ headingLevel = 3 }: { headingLevel?: 2 | 3 }
       </div>
 
       <figcaption className="u-meta border-t border-border px-5 py-3 text-fg-subtle lg:px-6">
-        Real output from the HireLens engine ({provenance.modelId}), fetched from the live demo on{' '}
+        Real output from the CandidLens engine, then named HireLens ({provenance.modelId}), fetched from the live demo on{' '}
         {shortDate(provenance.fetchedAt)}. The candidate, company and job are fictional. Every quote is checked
         against its offsets when this site is built.
       </figcaption>

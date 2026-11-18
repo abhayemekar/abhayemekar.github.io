@@ -14,7 +14,7 @@ import { SectionShell } from './SectionShell'
  * a card plays its moving preview inside the poster frame
  * (src/client/motion/work-preview.ts).
  *
- * The full story lives on each case-study page, the HireLens explainer
+ * The full story lives on each case-study page, the CandidLens explainer
  * included.
  */
 export function FeaturedProjects() {

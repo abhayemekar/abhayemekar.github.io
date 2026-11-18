@@ -5,47 +5,41 @@ that show their work. Live at **[abhayemekar.me](https://abhayemekar.me)**.
 
 It has a home page and four case studies, each a static HTML page. React renders
 them at build time. The browser gets complete HTML, CSS, fonts and about 2 kB of
-JavaScript. After first paint, a motion layer adds the rest: a WebGL particle
-field, smooth scroll, choreographed reveals, page transitions and project films.
-Everything still reads and works without it. No framework runtime, no
-analytics, no tracking.
+JavaScript, plus about 2 kB more after first paint for the reveals, the project
+card previews and the case-page films. Everything still reads and works without
+it. No framework runtime, no animation library, no analytics, no tracking.
 
 ## What's worth reading
 
-- **[The motion layer](src/client/motion/boot.ts)** is progressive enhancement
-  done strictly:
-  - The HTML is complete without it, and nothing is hidden by default.
-  - It loads after first paint and only when `<html data-motion="on">`.
-  - Reduced motion starts paused, with an explicit "Play motion".
-  - Pause undoes all of it, every split, label and film included.
-- **[The particle name](src/client/motion/hero-particles.ts).** OGL point
-  sprites sample the name's real glyph outlines
-  ([`scripts/gen-wordmark.py`](scripts/gen-wordmark.py)), flow in on curl
-  noise and part for the cursor. The static form is the same outlines in SVG.
-  They're paths, not `<text>`, so the `<h1>` stays the LCP element.
-
-- **[The HireLens explainer](src/components/HireLensExplainer.tsx).** Real output
-  from the HireLens production engine: one fictional resume, six criteria, each
-  score tied to the exact characters it cites. The build fails if a quote isn't
-  at its offsets ([`src/lib/hirelens.ts`](src/lib/hirelens.ts)), and
-  [`scripts/hirelens-sample.mts`](scripts/hirelens-sample.mts) regenerates the
-  data.
+- **[The CandidLens explainer](src/components/CandidLensExplainer.tsx).** Real
+  output from the CandidLens production engine: one fictional resume, six
+  criteria, each score tied to the exact characters it cites. The build fails if
+  a quote isn't at its offsets ([`src/lib/candidlens.ts`](src/lib/candidlens.ts)),
+  and [`scripts/candidlens-sample.mts`](scripts/candidlens-sample.mts)
+  regenerates the data.
+- **[Motion as progressive enhancement](src/client/motion/reveals.ts).** The
+  HTML is complete without it. Reveals are CSS transitions that an
+  IntersectionObserver switches on, and only below the fold, so nothing is
+  hidden by anything that might not run. Reduced motion follows the OS, and each
+  case-page film has its own Pause / Play button
+  ([`src/client/films.ts`](src/client/films.ts)).
 - **[Prerendering without a framework](src/entry-server.tsx).** `react-dom/static`
   renders each route at build time. The dev server runs the same function, so dev
   and production HTML are identical, and with no hydration there's no mismatch to
-  debug.
+  debug. A renamed project's old URL is prerendered as a redirect page, so
+  shared links keep working.
 - **[Missing facts can't ship](src/lib/todo.ts).** An unmeasured number or an
   unknown detail is a `todo()` in the data. It shows in development, is omitted
   from production, and is listed by every build.
-- **[The design tokens](src/styles/globals.css).** Dark by default. Amber marks
-  evidence and lights up on interaction, nothing else. Every text pair is
-  measured for contrast in both themes
-  ([`docs/CONTRAST.md`](docs/CONTRAST.md)), and the font fallbacks are
+- **[The design tokens](src/styles/globals.css).** Warm paper, warm ink and one
+  signal orange, light by default. The orange marks evidence and lights up on
+  interaction, nothing else. Every text pair is measured for contrast in both
+  themes ([`docs/CONTRAST.md`](docs/CONTRAST.md)), and the font fallbacks are
   metric-matched so the font swap moves nothing.
 - **[The budgets](scripts/check-budgets.mjs).** The build fails if a page goes
   over any of these:
   - 10 kB of JS at page start
-  - 85 kB of deferred motion JS
+  - 10 kB of JS after first paint
   - 15 kB of CSS
   - 40 kB of HTML
   - 400 kB of images (the worst case)
@@ -55,19 +49,17 @@ analytics, no tracking.
 ## Numbers
 
 Measured on the production build (`npm run preview`, lighthouse@12, median of
-three runs), October 2026, v3:
+three runs), October 2026, v4 ([report](docs/V4-REPORT.md)):
 
 | | |
 |---|---|
-| Lighthouse, mobile | 99 / 100 / 100 / 100 on every page |
-| Lighthouse, desktop | 100 / 100 / 100 / 100 on every page |
-| Largest Contentful Paint, mobile | 1.96–2.18 s (simulated slow 4G) |
-| Cumulative Layout Shift · Total Blocking Time | 0 · 0 ms |
-| Interaction latency, 4× CPU throttle | every interaction under 200 ms |
-| Particle hero | 60 fps on an integrated GPU (Intel Iris Xe) |
-| JavaScript | 2 kB at page start, 75 kB of motion after first paint |
-| Fonts | 117 KiB (Instrument Sans, Instrument Serif Italic, JetBrains Mono; latin subset) |
-| axe-core 4.14 | 0 violations on every page, both themes, at 360px and 1280px, motion running |
+| Lighthouse, mobile | 98–99 / 100 / 100 / 100 on every indexed page |
+| Lighthouse, desktop | 100 / 100 / 100 / 100 on every indexed page |
+| Largest Contentful Paint, mobile | 1.90–2.19 s (simulated slow 4G) |
+| Cumulative Layout Shift | 0 on every page |
+| JavaScript | 1.9 kB at page start, 2.2 kB after first paint |
+| Fonts | 117 KiB shipped; the home page downloads 78 KiB |
+| axe-core 4.14 | 0 violations on every page, both themes, at 360px and 1280px |
 
 ## Stack
 
@@ -76,9 +68,9 @@ three runs), October 2026, v3:
 | Build | Vite 8, TypeScript 7 (strict) |
 | Rendering | React 19, at build time only (`react-dom/static`) |
 | Styling | Tailwind CSS v4 (CSS-first, no config file) |
-| Motion | GSAP (ScrollTrigger, SplitText, CustomEase), Lenis, OGL for the particle hero; cross-document View Transitions |
+| Motion | CSS transitions and cross-document View Transitions, switched by a few small TypeScript enhancers |
 | Fonts | Instrument Sans, Instrument Serif Italic, JetBrains Mono: self-hosted, latin subset, metric-matched fallbacks |
-| Assets | favicons and project media with `sharp` (`npm run gen:media`); share cards screenshotted by headless Chrome (`npm run gen:og`); the wordmark's outlines with fontTools |
+| Assets | favicons and project media with `sharp` (`npm run gen:media`); share cards screenshotted by headless Chrome (`npm run gen:og`) |
 | Deploy | GitHub Actions to GitHub Pages |
 
 ## Running it
@@ -96,28 +88,28 @@ npm run preview    # serve dist/ on :4173
 ```
 
 `npm run build` is the gate. A type error, an unfilled template marker, a
-misplaced quote in the HireLens sample, or a page over budget all fail it, and
+misplaced quote in the CandidLens sample, or a page over budget all fail it, and
 so fail the deploy.
 
 ## Structure
 
 ```
-src/data/          all content as typed TS: profile, case studies, experience, capabilities
-src/pages/         HomePage, CaseStudyPage, NotFoundPage
-src/components/    sections, the wordmark, the diagram, case-page media, the HireLens explainer
-src/client/        the only browser JS: theme and motion toggles, nav marker, clock, explainer
-src/client/motion/ the motion layer, loaded after first paint
-src/lib/           head tags, JSON-LD, todo(), the HireLens sample checks
+src/data/          all content as typed TS: profile, case studies, experience, education, skills
+src/pages/         HomePage, CaseStudyPage, NotFoundPage, RedirectPage
+src/components/    sections, the header links, the diagram, case-page media, the CandidLens explainer
+src/client/        the only browser JS: theme toggle, nav marker, explainer, films
+src/client/motion/ reveals and card previews, loaded after first paint
+src/lib/           head tags, JSON-LD, todo(), the CandidLens sample checks
 src/entry-server.tsx  routes, prerender, sitemap, llms.txt, share-card copy
-scripts/           prerender, budgets, share cards, favicons, media, wordmark outlines, HireLens sample
-docs/              the audit, strategy, contrast table, copy review, screenshots and media captures
+scripts/           prerender, budgets, share cards, favicons, media, CandidLens sample
+docs/              the audit, strategy, v4 plan and report, contrast table, screenshots and media captures
 ```
 
 Editing copy means editing `src/data/*.ts`; no markup changes are needed.
 `CLAUDE.md` holds the working conventions. `docs/` records how the site got
 here, from the [audit](docs/AUDIT.md) through the
-[strategy](docs/STRATEGY.md) and the [v2 report](docs/REPORT.md) to the
-[v3 redesign](docs/V3-REPORT.md).
+[strategy](docs/STRATEGY.md), the [v2 report](docs/REPORT.md) and the
+[v3 redesign](docs/V3-REPORT.md) to the [v4 redesign](docs/V4-REPORT.md).
 
 ## Deploy
 

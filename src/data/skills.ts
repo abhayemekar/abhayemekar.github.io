@@ -19,7 +19,7 @@ export const capabilities: Capability[] = [
     does: 'Schema-validated structured output, behind a provider layer that swaps models.',
     tools: ['Gemini', 'Claude API', 'Groq', 'Ollama', 'Zod', 'Pydantic'],
     proof: [
-      { label: 'HireLens', href: '/work/hirelens/' },
+      { label: 'CandidLens', href: '/work/candidlens/' },
       { label: 'SearchScribe', href: '/work/searchscribe/' },
     ],
   },
@@ -29,7 +29,7 @@ export const capabilities: Capability[] = [
     tools: ['pgvector', 'FAISS', 'Chroma', 'LangChain', 'LlamaIndex', 'Tavily'],
     proof: [
       { label: 'ForecastGPT', href: '/work/forecastgpt/' },
-      { label: 'HireLens', href: '/work/hirelens/' },
+      { label: 'CandidLens', href: '/work/candidlens/' },
     ],
   },
   {
@@ -37,7 +37,7 @@ export const capabilities: Capability[] = [
     does: 'Agents that cite or refuse, and evals that measure bias instead of assuming it.',
     tools: ['Tool use', 'Seeded benchmarks', 'Kendall τ', 'Name-swap tests'],
     proof: [
-      { label: 'HireLens evals', href: '/work/hirelens/' },
+      { label: 'CandidLens evals', href: '/work/candidlens/' },
       { label: 'REFLEX-AI', href: 'https://github.com/abhay-yemekar/reflex-ai' },
     ],
   },
@@ -56,7 +56,7 @@ export const capabilities: Capability[] = [
     tools: ['Next.js', 'React', 'Chrome MV3', 'Docker', 'GitHub Actions'],
     proof: [
       { label: 'yDirect', href: '/work/ydirect/' },
-      { label: 'HireLens on npm', href: 'https://www.npmjs.com/package/hirelens' },
+      { label: 'CandidLens on npm', href: 'https://www.npmjs.com/package/candidlens' },
     ],
   },
 ]

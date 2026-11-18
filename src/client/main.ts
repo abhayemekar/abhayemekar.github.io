@@ -2,7 +2,7 @@
  * The JavaScript every page loads. Every page arrives as complete HTML from the
  * prerender, so this only adds behaviour, and the site works fully without it:
  * - the theme toggle and the nav's current section
- * - the HireLens explainer and the case-page films, separate chunks, where
+ * - the CandidLens explainer and the case-page films, separate chunks, where
  *   the page has them
  * - the motion layer (src/client/motion), loaded after first paint when
  *   <html data-motion="on">, which follows the OS reduced-motion setting

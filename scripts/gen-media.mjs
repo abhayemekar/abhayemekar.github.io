@@ -1,10 +1,11 @@
 /**
  * Generates the project media in public/media/<slug>/ from Abhay's own public
- * repos, cloned beside this one (../hirelens, ../ydirect, ...), and from
+ * repos, cloned beside this one (../candidlens, ../ydirect, ...), and from
  * captures kept in docs/media-src when no clone has the image. The output is
  * committed, so CI never runs this.
  *
  *   npm run gen:media                 # sources under ..
+ *   npm run gen:media -- candidlens   # one project only
  *   MEDIA_SRC=/path/to/clones npm run gen:media
  *
  * Each project gets a 16:10 poster at 640 and 1024 wide, as AVIF and WebP.
@@ -14,7 +15,7 @@
  *
  * Never read from the private inksl_ay repo.
  */
-import { copyFileSync, mkdirSync, statSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import sharp from 'sharp'
 
@@ -28,9 +29,9 @@ const ASPECT = 10 / 16
 /** crop: a region of the source in its own pixels, or undefined for the whole frame. */
 const posters = [
   {
-    slug: 'hirelens',
+    slug: 'candidlens',
     // Frame 13 of the demo: six criteria scored, the evidence marked in the resume.
-    from: 'hirelens/docs/demo.gif',
+    from: 'candidlens/docs/demo.gif',
     page: 13,
     crop: { left: 110, top: 52, width: 920, height: 575 },
   },
@@ -60,8 +61,8 @@ const posters = [
 
 /** Moving previews, played on hover only and never preloaded. */
 const previews = [
-  // Animated WebP from the HireLens demo GIF (17 frames).
-  { slug: 'hirelens', from: 'hirelens/docs/demo.gif', to: 'preview.webp', animated: true },
+  // Animated WebP from the CandidLens demo GIF (16 frames).
+  { slug: 'candidlens', from: 'candidlens/docs/demo.gif', to: 'preview.webp', animated: true },
   // A scroll through the live ForecastGPT site, hero to sample report: 46 CDP
   // frames joined by sharp on 2026-10-16 (docs/media-src), served as-is.
   { slug: 'forecastgpt', from: './docs/media-src/forecastgpt-scroll.webp', to: 'preview.webp' },
@@ -79,7 +80,7 @@ const previews = [
  */
 const FILM_WIDTH = 960
 const films = [
-  { slug: 'hirelens', from: 'hirelens/docs/demo.gif', page: 0 },
+  { slug: 'candidlens', from: 'candidlens/docs/demo.gif', page: 0 },
   { slug: 'searchscribe', from: 'SearchScribe_AI_Studio/screenshots/studio-workflow.gif', page: 0 },
   // 20 frames of the live site, 900 wide, captured 2026-10-21 (docs/media-src), served as-is.
   { slug: 'forecastgpt', from: './docs/media-src/forecastgpt-scroll-900.webp', page: 0, copy: true },
@@ -99,10 +100,22 @@ const stills = [
 ]
 
 const kb = (file) => `${(statSync(file).size / 1024).toFixed(1)} KiB`
-/** "./x" is inside this repo; anything else is under MEDIA_SRC. */
-const source = (from) => (from.startsWith('./') ? join(root, from) : join(src, from))
+/** Clone folders that kept a repo's old name: CandidLens was cloned as hirelens. */
+const OLD_CLONE_NAMES = { candidlens: 'hirelens' }
 
-for (const poster of posters) {
+/** "./x" is inside this repo; anything else is under MEDIA_SRC. */
+const source = (from) => {
+  if (from.startsWith('./')) return join(root, from)
+  const path = join(src, from)
+  const [repo, ...rest] = from.split('/')
+  return existsSync(path) || !OLD_CLONE_NAMES[repo] ? path : join(src, OLD_CLONE_NAMES[repo], ...rest)
+}
+
+/** An optional slug argument limits the run to one project. */
+const only = process.argv[2]
+const pick = (list) => (only ? list.filter((item) => item.slug === only) : list)
+
+for (const poster of pick(posters)) {
   const dir = join(out, poster.slug)
   mkdirSync(dir, { recursive: true })
   const input = source(poster.from)
@@ -121,7 +134,7 @@ for (const poster of posters) {
   }
 }
 
-for (const preview of previews) {
+for (const preview of pick(previews)) {
   const dir = join(out, preview.slug)
   mkdirSync(dir, { recursive: true })
   const input = source(preview.from)
@@ -138,7 +151,7 @@ for (const preview of previews) {
   console.log(`${preview.slug} ${preview.to}: ${kb(target)}`)
 }
 
-for (const film of films) {
+for (const film of pick(films)) {
   const dir = join(out, film.slug)
   mkdirSync(dir, { recursive: true })
   const input = source(film.from)
@@ -158,7 +171,7 @@ for (const film of films) {
   console.log(`${film.slug} film.webp ${width}x${pageHeight ?? height}: ${kb(target)}; still ${kb(join(dir, `film-${FILM_WIDTH}.avif`))}`)
 }
 
-for (const still of stills) {
+for (const still of pick(stills)) {
   const dir = join(out, still.slug)
   mkdirSync(dir, { recursive: true })
   for (const width of STILL_WIDTHS) {
