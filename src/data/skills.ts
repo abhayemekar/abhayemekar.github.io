@@ -9,54 +9,88 @@ export type Capability = {
 }
 
 /**
- * Grouped by capability, with no percentages and no chip wall
- * (docs/STRATEGY.md §3). A tool appears only if a project or role on this
- * site actually uses it.
+ * Grouped by capability, with no percentages (docs/STRATEGY.md §3). The six
+ * groups and their tools follow the Skills section of Abhay's resume and the
+ * capabilities in his GitHub profile (content.toml), as of 2026-12-09, so the
+ * three say the same thing. Each card's "Used in" links show the group at work
+ * in a project on this site or on GitHub.
  */
 export const capabilities: Capability[] = [
   {
-    label: 'LLM applications',
-    does: 'Schema-validated structured output, behind a provider layer that swaps models.',
-    tools: ['Gemini', 'Claude API', 'Groq', 'Ollama', 'Zod', 'Pydantic'],
+    label: 'LLM apps & agents',
+    does: 'Agents and RAG that cite their sources, schema-checked output behind a provider layer that swaps models, and evals that measure bias.',
+    tools: [
+      'Claude',
+      'OpenAI',
+      'Gemini',
+      'Ollama',
+      'Hugging Face',
+      'LangChain',
+      'LangGraph',
+      'RAG',
+      'FAISS · pgvector',
+      'Structured outputs',
+      'Model routing & failover',
+      'Evals',
+      'Langfuse',
+      'Prompt engineering',
+    ],
     proof: [
       { label: 'CandidLens', href: '/work/candidlens/' },
-      { label: 'SearchScribe', href: '/work/searchscribe/' },
-    ],
-  },
-  {
-    label: 'RAG and retrieval',
-    does: 'Chunking, embeddings and vector search, tied back to source passages.',
-    tools: ['pgvector', 'FAISS', 'Chroma', 'LangChain', 'LlamaIndex', 'Tavily'],
-    proof: [
       { label: 'ForecastGPT', href: '/work/forecastgpt/' },
-      { label: 'CandidLens', href: '/work/candidlens/' },
-    ],
-  },
-  {
-    label: 'Agents and evaluation',
-    does: 'Agents that cite or refuse, and evals that measure bias instead of assuming it.',
-    tools: ['Tool use', 'Seeded benchmarks', 'Kendall τ', 'Name-swap tests'],
-    proof: [
-      { label: 'CandidLens evals', href: '/work/candidlens/' },
       { label: 'REFLEX-AI', href: 'https://github.com/abhay-yemekar/reflex-ai' },
     ],
   },
   {
-    label: 'Backend and data',
-    does: 'Typed APIs, job queues, and auth with rotating refresh tokens.',
-    tools: ['Python', 'FastAPI', 'TypeScript', 'Hono', 'PostgreSQL', 'Redis / RQ'],
+    label: 'Backend & APIs',
+    does: 'Typed APIs with OpenAPI contracts, job queues, and auth with rotating refresh tokens.',
+    tools: ['Python', 'FastAPI', 'Flask', 'Node.js', 'Hono', 'SQLAlchemy', 'OpenAPI', 'JWT', 'REST · SSE'],
     proof: [
       { label: 'SearchScribe', href: '/work/searchscribe/' },
       { label: 'ForecastGPT', href: '/work/forecastgpt/' },
+      { label: 'CandidLens', href: '/work/candidlens/' },
     ],
   },
   {
-    label: 'Shipping',
-    does: 'Next.js, Chrome extensions, Docker and CI, released to npm and the Web Store.',
-    tools: ['Next.js', 'React', 'Chrome MV3', 'Docker', 'GitHub Actions'],
+    label: 'Data & storage',
+    does: 'Postgres with pgvector, MySQL with Redis job queues, and Firebase behind server-side rules.',
+    tools: ['PostgreSQL', 'MySQL', 'Redis', 'Firebase', 'Drizzle', 'Neon', 'Supabase'],
+    proof: [
+      { label: 'CandidLens', href: '/work/candidlens/' },
+      { label: 'ForecastGPT', href: '/work/forecastgpt/' },
+      { label: 'yDirect', href: '/work/ydirect/' },
+    ],
+  },
+  {
+    label: 'Frontend & extensions',
+    does: 'React and Next.js apps, Chrome extensions on Manifest V3, and Python running in the browser through WebAssembly.',
+    tools: ['TypeScript', 'JavaScript', 'React', 'Next.js', 'Tailwind CSS', 'Vite', 'WebAssembly', 'Chrome MV3'],
     proof: [
       { label: 'yDirect', href: '/work/ydirect/' },
+      { label: 'PyTurbo', href: 'https://github.com/abhay-yemekar/pyturbo' },
+      { label: 'CandidLens', href: '/work/candidlens/' },
+    ],
+  },
+  {
+    label: 'ML & analytics',
+    does: 'Computer vision for a three-factor login, and a scraping-to-Power BI pipeline for cricket selection.',
+    tools: ['PyTorch', 'TensorFlow', 'OpenCV', 'pandas', 'NumPy', 'Jupyter', 'Power BI · DAX'],
+    proof: [
+      { label: '3-Factor Login', href: 'https://github.com/abhay-yemekar/Modern-Online-Banking-Authentication-System-using-AI' },
+      {
+        label: 'CricketStat Pro',
+        href: 'https://github.com/abhay-yemekar/CricketStat-Pro-Data-Engineering-Visualization-Project-Using-Python-and-Power-BI',
+      },
+    ],
+  },
+  {
+    label: 'Ship & operate',
+    does: 'Docker and CI, released to npm and the Chrome Web Store, deployed on Vercel, Render and Cloudflare Pages.',
+    tools: ['Docker', 'GitHub Actions', 'Vercel', 'Render', 'Cloudflare Pages', 'Sentry', 'pytest', 'Playwright', 'npm', 'Git'],
+    proof: [
       { label: 'CandidLens on npm', href: 'https://www.npmjs.com/package/candidlens' },
+      { label: 'yDirect', href: '/work/ydirect/' },
+      { label: 'PyTurbo', href: 'https://pyturbo.pages.dev' },
     ],
   },
 ]

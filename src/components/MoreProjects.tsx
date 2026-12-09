@@ -3,7 +3,8 @@ import { ExternalArrow } from './Icons'
 
 /**
  * Smaller work, under the case studies in the Projects section: a compact
- * two-column list where each whole row is the link out.
+ * two-column list where each whole row links to the repository. A project with
+ * a live version gets a second link under its row (never nested in the first).
  */
 export function MoreProjects() {
   return (
@@ -21,7 +22,7 @@ export function MoreProjects() {
               href={project.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex h-full items-start justify-between gap-4 py-5 text-fg no-underline"
+              className={`group flex items-start justify-between gap-4 pt-5 text-fg no-underline ${project.live ? 'pb-1' : 'h-full pb-5'}`}
             >
               <span>
                 <span className="block font-semibold underline decoration-transparent decoration-1 underline-offset-[0.22em] transition-colors duration-(--duration-fast) group-hover:decoration-mark">
@@ -37,6 +38,12 @@ export function MoreProjects() {
                 <ExternalArrow />
               </span>
             </a>
+            {project.live && (
+              <a href={project.live} target="_blank" rel="noopener noreferrer" className="u-meta u-tap mb-1 gap-1 font-medium text-fg no-underline">
+                <span className="u-link">Try {project.name}</span>
+                <ExternalArrow />
+              </a>
+            )}
           </li>
         ))}
       </ul>

@@ -1,6 +1,5 @@
 import { about } from '../data/about'
 import { isTodo } from '../lib/todo'
-import { profile } from '../data/profile'
 import { sections } from '../data/sections'
 import { SectionShell } from './SectionShell'
 import { TodoMark } from './TodoMark'
@@ -32,7 +31,6 @@ export function About() {
           ) : (
             <p className="mt-0 mb-4 text-fg-muted">{about.personal}</p>
           )}
-          <p className="u-meta m-0 mt-6 text-fg-subtle">Based in {profile.location}</p>
         </div>
       </div>
     </SectionShell>
