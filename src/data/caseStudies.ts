@@ -260,6 +260,39 @@ const ydirectDiagram: DiagramSpec = {
   order: ['panel', 'local', 'clip', 'signin', 'auth', 'functions', 'store'],
 }
 
+const PYTURBO_REPO = 'https://github.com/abhay-yemekar/pyturbo'
+const pt = (path: string): SourceRef => ({ label: path, href: `${PYTURBO_REPO}/blob/main/${path}` })
+
+const pyturboDiagram: DiagramSpec = {
+  title: 'PyTurbo execution boundary',
+  description:
+    'The Turbo desktop, drawn on a canvas, keeps saved files on the editor’s own origin. Run builds an explicit file map of the current project and program, and sends it through a validated MessageChannel to a hidden relay page on a separate origin. The relay shares memory only with its Python worker, which runs Pyodide (Python 3.14) and sends output, input() requests and debugger events back over the same channel. The editor fetches Pyodide’s files itself, only from a pinned SHA-256 manifest, checks every byte, and passes them to the worker.',
+  width: 1000,
+  height: 420,
+  nodes: [
+    { id: 'files', kind: 'data', title: 'Saved files', sub: 'editor origin', x: 20, y: 24 },
+    { id: 'desktop', kind: 'code', title: 'Turbo desktop', sub: 'canvas · menus · editor', x: 270, y: 24 },
+    { id: 'map', kind: 'code', title: 'Project file map', sub: 'this project + program', x: 520, y: 24, hot: true },
+    { id: 'relay', kind: 'code', title: 'Relay page', sub: 'separate origin · validates', x: 770, y: 24, hot: true },
+    { id: 'worker', kind: 'code', title: 'Python worker', sub: 'Pyodide · Python 3.14', x: 770, y: 180, hot: true },
+    { id: 'output', kind: 'data', title: 'Output and debugger', sub: 'back over the channel', x: 520, y: 180 },
+    { id: 'downloads', kind: 'code', title: 'Verified downloads', sub: 'pinned SHA-256 manifest', x: 770, y: 336 },
+  ],
+  edges: [
+    { d: 'M230 53 H262' },
+    { d: 'M480 53 H512', hot: true },
+    { d: 'M730 53 H762', hot: true },
+    { d: 'M875 82 V172', hot: true, label: { text: 'shared memory', x: 885, y: 136 } },
+    { d: 'M770 209 H738' },
+    { d: 'M520 209 H375 V90' },
+    { d: 'M875 336 V246', label: { text: 'checked bytes', x: 885, y: 296 } },
+  ],
+  order: ['files', 'desktop', 'map', 'relay', 'worker', 'output', 'downloads'],
+  branches: {
+    relay: 'Refuses any message with the wrong origin, protocol version, session, schema, path or size.',
+  },
+}
+
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'candidlens',
@@ -630,6 +663,91 @@ export const caseStudies: CaseStudy[] = [
       version: '1.3.3',
       installUrl: 'https://chromewebstore.google.com/detail/ehkahipeoahnbfbahlkedgdcjefejihg',
     },
+  },
+  {
+    slug: 'pyturbo',
+    name: 'PyTurbo',
+    tagline: 'Code Python like it’s 1992: a Turbo C++ 3.0-style IDE that runs in your browser.',
+    period: 'Oct 2026 – present · early build',
+    summary:
+      'A Turbo C++ 3.0-style IDE that runs Python 3.14 in the browser through Pyodide: no install, no server, no account. An early build, live and open source.',
+    pattern: 'Code runs on its own origin',
+    glance: {
+      role: 'Solo',
+      status: 'Early build · not yet v1',
+      license: 'MIT, open source',
+      stack: ['TypeScript', 'Vite', 'Canvas 2D', 'Pyodide 314 · Python 3.14', 'Web Workers', 'Cloudflare Pages'],
+    },
+    links: [
+      // README: one cold deployed test took about 72 seconds to load Python.
+      { label: 'Live app', href: 'https://pyturbo.pages.dev', note: 'the first Python load can take over a minute' },
+      { label: 'Repository', href: PYTURBO_REPO },
+      { label: 'Manual', href: `${PYTURBO_REPO}/blob/main/docs/manual/README.md` },
+    ],
+    problem:
+      'Popular online Python playgrounds share one look, and none of them has a Turbo-style debugger. PyTurbo recreates the Borland Turbo C++ 3.0 desktop for Python, debugger included, and runs everything in the visitor’s browser: no install, no server, no account.',
+    constraints: [
+      {
+        claim: 'Free to run, for any number of users.',
+        detail: 'A static site on Cloudflare Pages. Python runs on the visitor’s own machine, so there is no server to pay for.',
+        cites: [pt('docs/project-plan.md')],
+      },
+      {
+        claim: 'The look must be exact, not “inspired by”.',
+        detail:
+          'An 80×25 grid of 9×16 VGA cells on a 720×400 canvas, with Borland’s colours, menus and F-keys. Fidelity is checked against the original screen by screen, and isn’t certified yet.',
+        cites: [pt('docs/fidelity-status.md')],
+      },
+      {
+        claim: 'Programs must not reach your saved work.',
+        detail: 'Code you run is untrusted, so it executes on a separate origin from the editor that stores your files.',
+        cites: [pt('docs/runtime-boundary.md')],
+      },
+    ],
+    architecture: {
+      diagram: pyturboDiagram,
+      caption: 'Python never runs where your work is saved. Only a checked message channel crosses from the editor to the runtime.',
+    },
+    // Written from the repo's plan, decisions and runtime-boundary docs; awaiting Abhay's read.
+    decisionsDraft: true,
+    decisions: [
+      {
+        title: 'Run Python on its own origin.',
+        chose:
+          'A hidden relay page on a separate origin owns the Python worker. Only a validated MessageChannel crosses to the editor, and shared memory stays between the relay and its worker, which keeps live input() and debugging working.',
+        over: 'A worker on the editor’s own origin, as first planned, where a running program shares the origin that holds saved files.',
+        cost: 'Two Cloudflare Pages projects, which must deploy from the same revision.',
+        cites: [pt('docs/runtime-boundary.md'), pt('docs/decisions.md')],
+      },
+      {
+        title: 'Draw the IDE; don’t style it.',
+        chose:
+          'Its own Turbo Vision-style engine paints windows, shadows and menus into an 80×25 cell buffer, drawn on a canvas from a VGA glyph atlas. The editor lives in the same buffer.',
+        over: 'React or Svelte over a DOM grid, or CodeMirror on top of a canvas, which can’t be shadowed or covered the way Turbo C++ windows are.',
+        cost: 'Screen readers need a hidden DOM mirror and aria-live output.',
+        cites: [pt('docs/project-plan.md')],
+      },
+      {
+        title: 'Trust no runtime byte.',
+        chose:
+          'The editor fetches only the URLs in a pinned SHA-256 manifest for Pyodide 314.0.7, and checks the bytes on every download and every cache hit.',
+        over: 'Letting the runtime fetch and cache its own files, in storage that Python can write to.',
+        gain: 'A program can’t plant code in the cache that the next run loads.',
+        cites: [pt('docs/runtime-boundary.md')],
+      },
+    ],
+    outcome: {
+      facts: [
+        'An early build is live at pyturbo.pages.dev. It isn’t a v1 release, and its README says so.',
+        'Built so far: the 80×25 desktop, eleven Turbo-style menus, movable editor windows, syntax colours, live input(), Stop, a Python shell, packages, and a debugger with watches and a call stack.',
+        'Component tests, and browser checks in Chromium, Firefox and WebKit. Real Safari, iOS and Android devices aren’t certified yet.',
+        'MIT for the code; the VGA font keeps its CC BY-SA 4.0 licence.',
+      ],
+    },
+    // From the README's open items: fidelity, devices and keyboards, then a release.
+    next: 'Finish the screen-by-screen comparison with the original IDE, test real Safari, iOS and Android devices and physical keyboards, and cut v1.',
+    og: { title: 'PyTurbo', subtitle: 'Code Python like it’s 1992, in your browser.' },
+    structured: { type: 'SoftwareSourceCode', languages: ['TypeScript'] },
   },
 ]
 

@@ -26,8 +26,18 @@ const out = join(root, 'public', 'media')
 const WIDTHS = [640, 1024]
 const ASPECT = 10 / 16
 
-/** crop: a region of the source in its own pixels, or undefined for the whole frame. */
+/**
+ * crop: a region of the source in its own pixels, or undefined for the whole frame.
+ * pixel: the source is pixel art (PyTurbo's 720x400 screens). It's doubled with
+ * nearest-neighbour first, so the smooth resize that follows keeps the glyphs crisp.
+ * frames: several images joined into one animation, each shown for `delay` ms.
+ */
+const PYTURBO_SCREENS = ['pyturbo/docs/images/desktop.png', 'pyturbo/docs/images/menu-run.png', 'pyturbo/docs/images/manual-debugger.png', 'pyturbo/docs/images/colors.png']
+
 const posters = [
+  // The Run menu open over the blue desktop: Trace into, Step over and the rest.
+  // The crop (in doubled pixels) keeps the left edge and its Py badge, and drops a little of the right.
+  { slug: 'pyturbo', from: 'pyturbo/docs/images/menu-run.png', pixel: true, crop: { left: 0, top: 0, width: 1280, height: 800 } },
   {
     slug: 'candidlens',
     // Frame 13 of the demo: six criteria scored, the evidence marked in the resume.
@@ -70,6 +80,8 @@ const previews = [
   { slug: 'ydirect', from: 'ydirect/assets/demo/ydirect-product-tour.webm', to: 'tour.webm' },
   // SearchScribe's workspace walkthrough (6 frames: article, SEO, HTML, sources, versions).
   { slug: 'searchscribe', from: 'SearchScribe_AI_Studio/screenshots/studio-workflow.gif', to: 'preview.webp', animated: true },
+  // Four screens of the current build from PyTurbo's docs, 1.6 s each.
+  { slug: 'pyturbo', frames: PYTURBO_SCREENS, delay: 1600, pixel: true, to: 'preview.webp', animated: true },
 ]
 
 /**
@@ -86,6 +98,8 @@ const films = [
   { slug: 'forecastgpt', from: './docs/media-src/forecastgpt-scroll-900.webp', page: 0, copy: true },
   // The product tour as a GIF (82 frames); the still is "Search. 2 results.".
   { slug: 'ydirect', from: 'ydirect/assets/demo/ydirect-demo.gif', page: 45 },
+  // The same four screens, larger; the still is the desktop.
+  { slug: 'pyturbo', frames: PYTURBO_SCREENS, delay: 2200, pixel: true, page: 0 },
 ]
 
 /** Case-page stills, 16:10 at 800 and 1280 wide. */
@@ -115,10 +129,27 @@ const source = (from) => {
 const only = process.argv[2]
 const pick = (list) => (only ? list.filter((item) => item.slug === only) : list)
 
+/** Doubles a pixel-art image with nearest-neighbour, as a PNG buffer. */
+const doubled = async (path) => {
+  const { width } = await sharp(path).metadata()
+  return sharp(path).resize({ width: width * 2, kernel: 'nearest' }).png().toBuffer()
+}
+
+/** An entry's input for sharp: its path, or a buffer for pixel art and joined frames. */
+const load = async (item) => {
+  if (item.frames) {
+    const frames = await Promise.all(item.frames.map((from) => (item.pixel ? doubled(source(from)) : source(from))))
+    return sharp(frames, { join: { animated: true } })
+      .webp({ lossless: true, delay: item.frames.map(() => item.delay), loop: 0 })
+      .toBuffer()
+  }
+  return item.pixel ? doubled(source(item.from)) : source(item.from)
+}
+
 for (const poster of pick(posters)) {
   const dir = join(out, poster.slug)
   mkdirSync(dir, { recursive: true })
-  const input = source(poster.from)
+  const input = await load(poster)
 
   for (const width of WIDTHS) {
     const base = () => {
@@ -137,7 +168,7 @@ for (const poster of pick(posters)) {
 for (const preview of pick(previews)) {
   const dir = join(out, preview.slug)
   mkdirSync(dir, { recursive: true })
-  const input = source(preview.from)
+  const input = await load(preview)
   const target = join(dir, preview.to)
 
   if (preview.animated) {
@@ -154,7 +185,7 @@ for (const preview of pick(previews)) {
 for (const film of pick(films)) {
   const dir = join(out, film.slug)
   mkdirSync(dir, { recursive: true })
-  const input = source(film.from)
+  const input = await load(film)
   const target = join(dir, 'film.webp')
   if (film.copy) copyFileSync(input, target)
   else

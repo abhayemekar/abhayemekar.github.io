@@ -67,7 +67,7 @@ export const capabilities: Capability[] = [
     tools: ['TypeScript', 'JavaScript', 'React', 'Next.js', 'Tailwind CSS', 'Vite', 'WebAssembly', 'Chrome MV3'],
     proof: [
       { label: 'yDirect', href: '/work/ydirect/' },
-      { label: 'PyTurbo', href: 'https://github.com/abhay-yemekar/pyturbo' },
+      { label: 'PyTurbo', href: '/work/pyturbo/' },
       { label: 'CandidLens', href: '/work/candidlens/' },
     ],
   },

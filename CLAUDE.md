@@ -128,7 +128,7 @@ docs/              brief, audit, strategy, v4 plan and report, contrast table, m
 **Content changes belong in `src/data/*.ts`.** That split is the point of the
 architecture: copy, projects, case studies and education are data, not JSX.
 
-The home page order is hero, About, Projects (the four case studies as cards,
+The home page order is hero, About, Projects (the five case studies as cards, the first one wide,
 then "More projects"), Experience, Education, Skills, then the footer, which is
 also the page's `#contact`. The ids live in `src/data/sections.ts`; Projects
 keeps the id `work` so old `/#work` links still land.

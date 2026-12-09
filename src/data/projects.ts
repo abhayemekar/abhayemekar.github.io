@@ -6,7 +6,7 @@ export type ProjectLink = {
 }
 
 /*
- * The four featured projects live in caseStudies.ts: one entry each drives
+ * The featured projects live in caseStudies.ts: one entry each drives
  * both the home page and its /work/<slug>/ page. This file holds the shorter
  * "More projects" list, newest first.
  */
@@ -17,23 +17,10 @@ export type SecondaryProject = {
   period: string
   context?: string
   stack: string[]
-  /** The repository: where the whole row links. */
   href: string
-  /** A live version, when there is one: a second link under the row. */
-  live?: string
 }
 
 export const secondaryProjects: SecondaryProject[] = [
-  {
-    name: 'PyTurbo',
-    // The README calls this an early implementation, not a finished v1, so the tagline says so.
-    tagline:
-      'A Turbo C++ 3.0-style Python IDE in the browser. Python runs locally through Pyodide, with no install and no server. An early build.',
-    period: 'Oct 2026 – present',
-    stack: ['TypeScript', 'Pyodide', 'WebAssembly', 'Canvas', 'Cloudflare Pages'],
-    href: 'https://github.com/abhay-yemekar/pyturbo',
-    live: 'https://pyturbo.pages.dev',
-  },
   {
     name: 'WriteRight',
     tagline:

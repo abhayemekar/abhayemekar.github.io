@@ -86,6 +86,16 @@ export const projectMedia: Record<string, ProjectMedia> = {
       },
     ],
   },
+  pyturbo: {
+    poster: posterBase('pyturbo'),
+    preview: { src: '/media/pyturbo/preview.webp', type: 'image/webp' },
+    film: {
+      width: 960,
+      height: 533,
+      alt: 'Four PyTurbo screens in turn: the blue desktop with a hello-world program, the Run menu open with Trace into and Step over, a debugging session with an Evaluate dialog showing value = 4 over three source windows, and the Colors dialog for the IDE palette.',
+      caption: 'Four screens of the current build, in turn: the desktop, the Run menu, the debugger’s Evaluate dialog and the Colors settings.',
+    },
+  },
 }
 
 export const POSTER_WIDTHS = [640, 1024] as const

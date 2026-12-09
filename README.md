@@ -3,7 +3,7 @@
 The portfolio of Abhay Yemekar, a full-stack AI engineer who builds AI systems
 that show their work. Live at **[abhayemekar.me](https://abhayemekar.me)**.
 
-It has a home page and four case studies, each a static HTML page. React renders
+It has a home page and five case studies, each a static HTML page. React renders
 them at build time. The browser gets complete HTML, CSS, fonts and about 2 kB of
 JavaScript, plus about 2 kB more after first paint for the reveals, the project
 card previews and the case-page films. Everything still reads and works without
