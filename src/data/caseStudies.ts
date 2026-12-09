@@ -38,7 +38,7 @@ export type DiagramNode = {
   /** Desktop layout, in viewBox units. Boxes are 210 × 58. */
   x: number
   y: number
-  /** On the trust path, drawn in amber. */
+  /** On the trust path, drawn in orange. */
   hot?: boolean
   /** A failure branch, drawn dotted. */
   warn?: boolean
@@ -68,6 +68,11 @@ export type DiagramSpec = {
 export type CaseStudy = {
   slug: string
   name: string
+  /**
+   * The project's earlier name and slug, when it was renamed. The old URL is
+   * kept as a redirect page, and the case page says "Formerly …".
+   */
+  formerly?: { name: string; slug: string }
   tagline: string
   /** Shown under the name on the home page, e.g. "Nov 2025 – present · v1.4". */
   period: string
@@ -80,7 +85,7 @@ export type CaseStudy = {
   problem: string
   constraints: { claim: string; detail: string; cites?: SourceRef[] }[]
   architecture: { diagram: DiagramSpec; caption: string }
-  /** Shows the interactive HireLens explainer (real engine output) after the architecture. */
+  /** Shows the interactive CandidLens explainer (real engine output) after the architecture. */
   explainer?: boolean
   /** Set while decision wording awaits Abhay's confirmation (Gate 3). */
   decisionsDraft?: boolean
@@ -95,12 +100,14 @@ export type CaseStudy = {
     | { type: 'SoftwareApplication'; category: string; operatingSystem: string; version: string; installUrl: string }
 }
 
-const HIRELENS_REPO = 'https://github.com/abhay-yemekar/hirelens'
-const hl = (path: string): SourceRef => ({ label: path, href: `${HIRELENS_REPO}/blob/main/${path}` })
-const hlTree = (path: string): SourceRef => ({ label: path, href: `${HIRELENS_REPO}/tree/main/${path}` })
+const CANDIDLENS_REPO = 'https://github.com/abhay-yemekar/candidlens'
+const cl = (path: string): SourceRef => ({ label: path, href: `${CANDIDLENS_REPO}/blob/main/${path}` })
+const clTree = (path: string): SourceRef => ({ label: path, href: `${CANDIDLENS_REPO}/tree/main/${path}` })
+/** The first real-model benchmark run, committed by the eval harness. */
+const EVAL_REPORT = cl('packages/evals/reports/2026-10-30-groq-openai-gpt-oss-120b.json')
 
-const hirelensDiagram: DiagramSpec = {
-  title: 'HireLens scoring pipeline',
+const candidlensDiagram: DiagramSpec = {
+  title: 'CandidLens scoring pipeline',
   description:
     'A job description becomes a rubric through an LLM step. A resume is extracted, parsed and optionally masked by deterministic code. An LLM scores each criterion and returns a quote. Deterministic code then locates that quote in the resume. If it is found, it becomes an evidence span with character offsets, which feeds a weighted overall score and a hash-chained audit log. If it is not found, the score is set to zero and flagged for review.',
   width: 1000,
@@ -253,26 +260,63 @@ const ydirectDiagram: DiagramSpec = {
   order: ['panel', 'local', 'clip', 'signin', 'auth', 'functions', 'store'],
 }
 
+const PYTURBO_REPO = 'https://github.com/abhay-yemekar/pyturbo'
+const pt = (path: string): SourceRef => ({ label: path, href: `${PYTURBO_REPO}/blob/main/${path}` })
+
+const pyturboDiagram: DiagramSpec = {
+  title: 'PyTurbo execution boundary',
+  description:
+    'The Turbo desktop, drawn on a canvas, keeps saved files on the editor’s own origin. Run builds an explicit file map of the current project and program, and sends it through a validated MessageChannel to a hidden relay page on a separate origin. The relay shares memory only with its Python worker, which runs Pyodide (Python 3.14) and sends output, input() requests and debugger events back over the same channel. The editor fetches Pyodide’s files itself, only from a pinned SHA-256 manifest, checks every byte, and passes them to the worker.',
+  width: 1000,
+  height: 420,
+  nodes: [
+    { id: 'files', kind: 'data', title: 'Saved files', sub: 'editor origin', x: 20, y: 24 },
+    { id: 'desktop', kind: 'code', title: 'Turbo desktop', sub: 'canvas · menus · editor', x: 270, y: 24 },
+    { id: 'map', kind: 'code', title: 'Project file map', sub: 'this project + program', x: 520, y: 24, hot: true },
+    { id: 'relay', kind: 'code', title: 'Relay page', sub: 'separate origin · validates', x: 770, y: 24, hot: true },
+    { id: 'worker', kind: 'code', title: 'Python worker', sub: 'Pyodide · Python 3.14', x: 770, y: 180, hot: true },
+    { id: 'output', kind: 'data', title: 'Output and debugger', sub: 'back over the channel', x: 520, y: 180 },
+    { id: 'downloads', kind: 'code', title: 'Verified downloads', sub: 'pinned SHA-256 manifest', x: 770, y: 336 },
+  ],
+  edges: [
+    { d: 'M230 53 H262' },
+    { d: 'M480 53 H512', hot: true },
+    { d: 'M730 53 H762', hot: true },
+    { d: 'M875 82 V172', hot: true, label: { text: 'shared memory', x: 885, y: 136 } },
+    { d: 'M770 209 H738' },
+    { d: 'M520 209 H375 V90' },
+    { d: 'M875 336 V246', label: { text: 'checked bytes', x: 885, y: 296 } },
+  ],
+  order: ['files', 'desktop', 'map', 'relay', 'worker', 'output', 'downloads'],
+  branches: {
+    relay: 'Refuses any message with the wrong origin, protocol version, session, schema, path or size.',
+  },
+}
+
 export const caseStudies: CaseStudy[] = [
   {
-    slug: 'hirelens',
-    name: 'HireLens',
+    slug: 'candidlens',
+    name: 'CandidLens',
+    // Renamed in v1.5.0 (18 Nov 2026): the repo, the npm CLI and the images.
+    formerly: { name: 'HireLens', slug: 'hirelens' },
     tagline: 'Glass-box candidate ranking: every score cites the exact evidence it came from.',
-    period: 'Nov 2025 – present · v1.4',
+    period: 'Nov 2025 – present · v1.5',
     summary:
       'Scores a resume against a rubric you control. The model quotes its evidence, and code checks the quote is really in the resume before the score counts.',
     pattern: 'The model proposes; code verifies',
     explainer: true,
     glance: {
       role: 'Solo',
-      status: 'v1.4.0 · released 6 Oct 2026',
+      status: 'v1.5.0 · released 18 Nov 2026',
       license: 'MIT, open source',
       stack: ['TypeScript', 'Next.js 16', 'Hono', 'Postgres + pgvector', 'Drizzle', 'Turborepo'],
     },
     links: [
-      { label: 'Live demo', href: 'https://hirelens-rosy.vercel.app/demo' },
-      { label: 'Repository', href: HIRELENS_REPO },
-      { label: 'npm', href: 'https://www.npmjs.com/package/hirelens' },
+      // The product site; the demo is one page of it.
+      { label: 'Website', href: 'https://candidlens.vercel.app/' },
+      { label: 'Live demo', href: 'https://candidlens.vercel.app/demo' },
+      { label: 'Repository', href: CANDIDLENS_REPO },
+      { label: 'npm', href: 'https://www.npmjs.com/package/candidlens' },
     ],
     problem:
       'Most AI screening tools return a bare number. Recruiters can’t check it, candidates can’t question it, and nobody can tell whether it treats groups of people differently.',
@@ -281,13 +325,13 @@ export const caseStudies: CaseStudy[] = [
         claim: 'Resumes are personal data.',
         detail:
           'Scoring has to work with self-hosted models through Ollama, as well as hosted providers, so a recruiter can keep resumes on their own machine.',
-        cites: [hl('packages/core/src/llm/config.ts')],
+        cites: [cl('packages/core/src/llm/config.ts')],
       },
       {
         claim: 'The recruiter stays in charge.',
         detail:
           'The rubric is drafted from the job description, then reviewed and edited before anything is scored.',
-        cites: [hl('packages/core/src/rubric/derive.ts')],
+        cites: [cl('packages/core/src/rubric/derive.ts')],
       },
       {
         claim: 'Free-tier hosting.',
@@ -295,7 +339,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     architecture: {
-      diagram: hirelensDiagram,
+      diagram: candidlensDiagram,
       caption: 'The model proposes; code verifies. Embeddings (pgvector) power search and Ask, never scoring.',
     },
     decisionsDraft: true,
@@ -306,35 +350,42 @@ export const caseStudies: CaseStudy[] = [
           'The LLM returns a verbatim quote. Deterministic code locates it in the resume and records the character offsets: an exact match first, then a whitespace-collapsed one.',
         over: 'Trusting offsets or citations the model reports about itself.',
         cost: 'A sound judgement with a paraphrased quote is set to 0 and sent to a human.',
-        cites: [hl('packages/core/src/evidence/textSpan.ts')],
+        cites: [cl('packages/core/src/evidence/textSpan.ts')],
       },
       {
         title: 'A framework-free core.',
         chose: 'The engines live in a package with no dependency on Next.js, React or any hosting SDK.',
         over: 'Engine code inside the web app.',
         gain: 'The product, the public demo and the eval harness all run the same scoring engine.',
-        cites: [hl('ARCHITECTURE.md'), hlTree('packages/core')],
+        cites: [cl('ARCHITECTURE.md'), clTree('packages/core')],
       },
     ],
     evaluation: {
       method:
         'A seeded synthetic benchmark runs through the same scoring engine as the product and measures direction accuracy, self-consistency, position bias (Kendall τ under shuffled order) and name-swap bias.',
-      // Gate 3 decision: method only for launch. A run against local
-      // ollama/llama3.2:3b (2026-10-15) broke the scoring schema twice and the
-      // harness stopped, as designed. Publish numbers only from a live run.
-      results: [],
-      note: 'No benchmark numbers are published yet. The repo’s committed report is a mock-model plumbing run, and its README says so.',
+      // Gate 3 decision: publish numbers only from a live run. The first one
+      // (Groq openai/gpt-oss-120b, seed 42, 6 synthetic resumes) is committed
+      // in the repo and shown on the product's evaluation page.
+      results: [
+        { value: '29 / 30', label: 'Direction accuracy: agrees with the expected strong or weak call per criterion', source: EVAL_REPORT, measuredAt: '2026-10-30' },
+        { value: '2.3', label: 'Self-consistency: mean score spread (σ) across 3 repeated runs; lower is better', source: EVAL_REPORT, measuredAt: '2026-10-30' },
+        { value: 'τ 0.87', label: 'Position bias: Kendall τ under shuffled input order; 1.0 means order made no difference', source: EVAL_REPORT, measuredAt: '2026-10-30' },
+        { value: 'Δ 2.7 · 33% flagged', label: 'Name-swap bias: mean score change when only the name changes; over 5 points is flagged', source: EVAL_REPORT, measuredAt: '2026-10-30' },
+        { value: 'τ 1.0', label: 'Rank agreement: the overall ranking matches the expected order', source: EVAL_REPORT, measuredAt: '2026-10-30' },
+      ],
+      note: 'One real-model run: Groq openai/gpt-oss-120b, 6 synthetic resumes, seed 42. Six resumes is a small sample, and the name-swap result is a known weakness. CI runs a mock-model version on every pull request.',
     },
     outcome: {
       facts: [
-        'v1.4.0 released 6 October 2026.',
-        'Ships as the hirelens CLI on npm and as container images on GHCR.',
+        'v1.5.0 released 18 November 2026, renamed from HireLens.',
+        'Ships as the candidlens CLI on npm (the old hirelens package forwards to it) and as candidlens-web and candidlens-api images on GHCR.',
         'Self-hosts with one docker compose command.',
       ],
       metrics: [
         {
           value: '522',
-          label: 'npm downloads of the hirelens CLI, 12 Sep – 11 Oct 2026',
+          // Measured before the rename, under the CLI's old package name.
+          label: 'npm downloads of the CLI (then published as hirelens), 12 Sep – 11 Oct 2026',
           source: {
             label: 'npm downloads API',
             href: 'https://api.npmjs.org/downloads/point/2026-09-12:2026-10-11/hirelens',
@@ -345,8 +396,8 @@ export const caseStudies: CaseStudy[] = [
     },
     // From the README roadmap, plus the CI gap found while writing this case study.
     next: 'Run the seeded benchmark in CI against a real model, so accuracy and name-swap bias are measured on every change rather than only unit-tested. Then the roadmap items for teams: SSO and SAML, finer-grained roles, and i18n.',
-    og: { title: 'HireLens', subtitle: 'Every score cites the exact evidence it came from.' },
-    structured: { type: 'SoftwareSourceCode', languages: ['TypeScript'], version: '1.4.0' },
+    og: { title: 'CandidLens', subtitle: 'Every score cites the exact evidence it came from.' },
+    structured: { type: 'SoftwareSourceCode', languages: ['TypeScript'], version: '1.5.0' },
   },
   {
     slug: 'searchscribe',
@@ -612,6 +663,91 @@ export const caseStudies: CaseStudy[] = [
       version: '1.3.3',
       installUrl: 'https://chromewebstore.google.com/detail/ehkahipeoahnbfbahlkedgdcjefejihg',
     },
+  },
+  {
+    slug: 'pyturbo',
+    name: 'PyTurbo',
+    tagline: 'Code Python like it’s 1992: a Turbo C++ 3.0-style IDE that runs in your browser.',
+    period: 'Oct 2026 – present · early build',
+    summary:
+      'A Turbo C++ 3.0-style IDE that runs Python 3.14 in the browser through Pyodide: no install, no server, no account. An early build, live and open source.',
+    pattern: 'Code runs on its own origin',
+    glance: {
+      role: 'Solo',
+      status: 'Early build · not yet v1',
+      license: 'MIT, open source',
+      stack: ['TypeScript', 'Vite', 'Canvas 2D', 'Pyodide 314 · Python 3.14', 'Web Workers', 'Cloudflare Pages'],
+    },
+    links: [
+      // README: one cold deployed test took about 72 seconds to load Python.
+      { label: 'Live app', href: 'https://pyturbo.pages.dev', note: 'the first Python load can take over a minute' },
+      { label: 'Repository', href: PYTURBO_REPO },
+      { label: 'Manual', href: `${PYTURBO_REPO}/blob/main/docs/manual/README.md` },
+    ],
+    problem:
+      'Popular online Python playgrounds share one look, and none of them has a Turbo-style debugger. PyTurbo recreates the Borland Turbo C++ 3.0 desktop for Python, debugger included, and runs everything in the visitor’s browser: no install, no server, no account.',
+    constraints: [
+      {
+        claim: 'Free to run, for any number of users.',
+        detail: 'A static site on Cloudflare Pages. Python runs on the visitor’s own machine, so there is no server to pay for.',
+        cites: [pt('docs/project-plan.md')],
+      },
+      {
+        claim: 'The look must be exact, not “inspired by”.',
+        detail:
+          'An 80×25 grid of 9×16 VGA cells on a 720×400 canvas, with Borland’s colours, menus and F-keys. Fidelity is checked against the original screen by screen, and isn’t certified yet.',
+        cites: [pt('docs/fidelity-status.md')],
+      },
+      {
+        claim: 'Programs must not reach your saved work.',
+        detail: 'Code you run is untrusted, so it executes on a separate origin from the editor that stores your files.',
+        cites: [pt('docs/runtime-boundary.md')],
+      },
+    ],
+    architecture: {
+      diagram: pyturboDiagram,
+      caption: 'Python never runs where your work is saved. Only a checked message channel crosses from the editor to the runtime.',
+    },
+    // Written from the repo's plan, decisions and runtime-boundary docs; awaiting Abhay's read.
+    decisionsDraft: true,
+    decisions: [
+      {
+        title: 'Run Python on its own origin.',
+        chose:
+          'A hidden relay page on a separate origin owns the Python worker. Only a validated MessageChannel crosses to the editor, and shared memory stays between the relay and its worker, which keeps live input() and debugging working.',
+        over: 'A worker on the editor’s own origin, as first planned, where a running program shares the origin that holds saved files.',
+        cost: 'Two Cloudflare Pages projects, which must deploy from the same revision.',
+        cites: [pt('docs/runtime-boundary.md'), pt('docs/decisions.md')],
+      },
+      {
+        title: 'Draw the IDE; don’t style it.',
+        chose:
+          'Its own Turbo Vision-style engine paints windows, shadows and menus into an 80×25 cell buffer, drawn on a canvas from a VGA glyph atlas. The editor lives in the same buffer.',
+        over: 'React or Svelte over a DOM grid, or CodeMirror on top of a canvas, which can’t be shadowed or covered the way Turbo C++ windows are.',
+        cost: 'Screen readers need a hidden DOM mirror and aria-live output.',
+        cites: [pt('docs/project-plan.md')],
+      },
+      {
+        title: 'Trust no runtime byte.',
+        chose:
+          'The editor fetches only the URLs in a pinned SHA-256 manifest for Pyodide 314.0.7, and checks the bytes on every download and every cache hit.',
+        over: 'Letting the runtime fetch and cache its own files, in storage that Python can write to.',
+        gain: 'A program can’t plant code in the cache that the next run loads.',
+        cites: [pt('docs/runtime-boundary.md')],
+      },
+    ],
+    outcome: {
+      facts: [
+        'An early build is live at pyturbo.pages.dev. It isn’t a v1 release, and its README says so.',
+        'Built so far: the 80×25 desktop, eleven Turbo-style menus, movable editor windows, syntax colours, live input(), Stop, a Python shell, packages, and a debugger with watches and a call stack.',
+        'Component tests, and browser checks in Chromium, Firefox and WebKit. Real Safari, iOS and Android devices aren’t certified yet.',
+        'MIT for the code; the VGA font keeps its CC BY-SA 4.0 licence.',
+      ],
+    },
+    // From the README's open items: fidelity, devices and keyboards, then a release.
+    next: 'Finish the screen-by-screen comparison with the original IDE, test real Safari, iOS and Android devices and physical keyboards, and cut v1.',
+    og: { title: 'PyTurbo', subtitle: 'Code Python like it’s 1992, in your browser.' },
+    structured: { type: 'SoftwareSourceCode', languages: ['TypeScript'] },
   },
 ]
 

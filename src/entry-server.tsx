@@ -16,7 +16,7 @@ import type { ReactNode } from 'react'
 import { prerender } from 'react-dom/static'
 import * as about from './data/about'
 import { caseStudies } from './data/caseStudies'
-import * as credentials from './data/credentials'
+import { education } from './data/education'
 import * as experience from './data/experience'
 import { hero, homeSeo, profile } from './data/profile'
 import * as projects from './data/projects'
@@ -27,13 +27,14 @@ import { collectTodos } from './lib/todo'
 import { CaseStudyPage } from './pages/CaseStudyPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RedirectPage } from './pages/RedirectPage'
 
 type Route = {
   meta: PageMeta
   element: ReactNode
   /** Output file relative to dist/. Defaults to <path>/index.html. */
   file?: string
-  /** Left out of the sitemap and llms.txt (the 404 page). */
+  /** Left out of the sitemap and llms.txt (the 404 page, redirects). */
   unlisted?: boolean
 }
 
@@ -50,7 +51,7 @@ const routes: Route[] = [
       title: homeSeo.title,
       description: homeSeo.description,
       ogImage: ogFor('home'),
-      ogImageAlt: `${profile.name}: ${hero.headline}`,
+      ogImageAlt: `${profile.name}, ${hero.role}: ${hero.headline}`,
       ogType: 'website',
       jsonLd: homeJsonLd(),
     },
@@ -70,13 +71,33 @@ const routes: Route[] = [
       element: <CaseStudyPage study={study} />,
     }),
   ),
+  // A renamed project's old URL redirects to its new one, so shared links keep working.
+  ...caseStudies.flatMap((study): Route[] =>
+    study.formerly
+      ? [
+          {
+            meta: {
+              path: `/work/${study.formerly.slug}/`,
+              title: `${study.formerly.name} is now ${study.name} · ${profile.name}`,
+              description: `${study.formerly.name} was renamed ${study.name}. The case study is at its new address.`,
+              ogImage: ogFor(study.slug),
+              ogImageAlt: `${study.name}: ${study.og.subtitle}`,
+              ogType: 'article',
+              redirectTo: `/work/${study.slug}/`,
+            },
+            element: <RedirectPage from={study.formerly.name} to={study.name} href={`/work/${study.slug}/`} />,
+            unlisted: true,
+          },
+        ]
+      : [],
+  ),
   {
     meta: {
       path: '/404/',
       title: `Page not found · ${profile.name}`,
       description: 'This page does not exist. The work is linked from here.',
       ogImage: ogFor('home'),
-      ogImageAlt: `${profile.name}: ${hero.headline}`,
+      ogImageAlt: `${profile.name}, ${hero.role}: ${hero.headline}`,
       ogType: 'website',
       noindex: true,
     },
@@ -111,7 +132,7 @@ export async function renderPage(path: string, template: string): Promise<string
 
 /** Every Todo left in the content, for the prerender's build warnings. */
 export function listTodos() {
-  return collectTodos({ hero, about, caseStudies, credentials, experience, projects, skills })
+  return collectTodos({ hero, about, caseStudies, education, experience, projects, skills })
 }
 
 /**
@@ -133,7 +154,7 @@ export function llmsTxt(): string {
     '',
     '## Elsewhere',
     '',
-    `- [Home](${site}/): selected work, experience, capabilities, about, contact`,
+    `- [Home](${site}/): about, projects, experience, education, skills, contact`,
     `- [GitHub](${profile.links.github})`,
     `- [LinkedIn](${profile.links.linkedin})`,
     '',
@@ -144,14 +165,15 @@ export function llmsTxt(): string {
 export const ogCards = [
   {
     slug: 'home',
-    eyebrow: `${profile.role} · ${profile.city}`,
-    title: hero.headline,
+    eyebrow: 'Portfolio',
+    title: hero.role,
+    subtitle: hero.headline,
     mark: hero.evidence,
     footer: host,
   },
   ...caseStudies.map((s) => ({
     slug: s.slug,
-    eyebrow: `Case study · ${profile.name}`,
+    eyebrow: 'Case study',
     title: s.og.title,
     subtitle: s.og.subtitle,
     pattern: s.pattern,

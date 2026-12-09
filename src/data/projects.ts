@@ -6,9 +6,9 @@ export type ProjectLink = {
 }
 
 /*
- * The four featured projects live in caseStudies.ts: one entry each drives
+ * The featured projects live in caseStudies.ts: one entry each drives
  * both the home page and its /work/<slug>/ page. This file holds the shorter
- * "Also built" list.
+ * "More projects" list, newest first.
  */
 
 export type SecondaryProject = {

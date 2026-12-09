@@ -25,13 +25,13 @@ export type ProjectMedia = {
 const posterBase = (slug: string) => `/media/${slug}/poster`
 
 export const projectMedia: Record<string, ProjectMedia> = {
-  hirelens: {
-    poster: posterBase('hirelens'),
-    preview: { src: '/media/hirelens/preview.webp', type: 'image/webp' },
+  candidlens: {
+    poster: posterBase('candidlens'),
+    preview: { src: '/media/candidlens/preview.webp', type: 'image/webp' },
     film: {
       width: 960,
       height: 573,
-      alt: 'Screen recording of the HireLens live demo: a synthetic resume is picked and scored, and each criterion card arrives with its score and rationale beside the resume, its quoted spans highlighted.',
+      alt: 'Screen recording of the CandidLens live demo: a synthetic resume is picked and scored, and each criterion card arrives with its score and rationale beside the resume, its quoted spans highlighted.',
       caption: 'The live demo, recorded: pick a synthetic resume, score it, and read each criterion beside the text it quotes.',
     },
   },
@@ -85,6 +85,16 @@ export const projectMedia: Record<string, ProjectMedia> = {
         caption: 'Optional visual masking, from the Chrome Web Store listing.',
       },
     ],
+  },
+  pyturbo: {
+    poster: posterBase('pyturbo'),
+    preview: { src: '/media/pyturbo/preview.webp', type: 'image/webp' },
+    film: {
+      width: 960,
+      height: 533,
+      alt: 'Four PyTurbo screens in turn: the blue desktop with a hello-world program, the Run menu open with Trace into and Step over, a debugging session with an Evaluate dialog showing value = 4 over three source windows, and the Colors dialog for the IDE palette.',
+      caption: 'Four screens of the current build, in turn: the desktop, the Run menu, the debugger’s Evaluate dialog and the Colors settings.',
+    },
   },
 }
 

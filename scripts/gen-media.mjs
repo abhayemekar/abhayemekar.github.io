@@ -1,10 +1,11 @@
 /**
  * Generates the project media in public/media/<slug>/ from Abhay's own public
- * repos, cloned beside this one (../hirelens, ../ydirect, ...), and from
+ * repos, cloned beside this one (../candidlens, ../ydirect, ...), and from
  * captures kept in docs/media-src when no clone has the image. The output is
  * committed, so CI never runs this.
  *
  *   npm run gen:media                 # sources under ..
+ *   npm run gen:media -- candidlens   # one project only
  *   MEDIA_SRC=/path/to/clones npm run gen:media
  *
  * Each project gets a 16:10 poster at 640 and 1024 wide, as AVIF and WebP.
@@ -14,7 +15,7 @@
  *
  * Never read from the private inksl_ay repo.
  */
-import { copyFileSync, mkdirSync, statSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import sharp from 'sharp'
 
@@ -25,12 +26,22 @@ const out = join(root, 'public', 'media')
 const WIDTHS = [640, 1024]
 const ASPECT = 10 / 16
 
-/** crop: a region of the source in its own pixels, or undefined for the whole frame. */
+/**
+ * crop: a region of the source in its own pixels, or undefined for the whole frame.
+ * pixel: the source is pixel art (PyTurbo's 720x400 screens). It's doubled with
+ * nearest-neighbour first, so the smooth resize that follows keeps the glyphs crisp.
+ * frames: several images joined into one animation, each shown for `delay` ms.
+ */
+const PYTURBO_SCREENS = ['pyturbo/docs/images/desktop.png', 'pyturbo/docs/images/menu-run.png', 'pyturbo/docs/images/manual-debugger.png', 'pyturbo/docs/images/colors.png']
+
 const posters = [
+  // The Run menu open over the blue desktop: Trace into, Step over and the rest.
+  // The crop (in doubled pixels) keeps the left edge and its Py badge, and drops a little of the right.
+  { slug: 'pyturbo', from: 'pyturbo/docs/images/menu-run.png', pixel: true, crop: { left: 0, top: 0, width: 1280, height: 800 } },
   {
-    slug: 'hirelens',
+    slug: 'candidlens',
     // Frame 13 of the demo: six criteria scored, the evidence marked in the resume.
-    from: 'hirelens/docs/demo.gif',
+    from: 'candidlens/docs/demo.gif',
     page: 13,
     crop: { left: 110, top: 52, width: 920, height: 575 },
   },
@@ -60,8 +71,8 @@ const posters = [
 
 /** Moving previews, played on hover only and never preloaded. */
 const previews = [
-  // Animated WebP from the HireLens demo GIF (17 frames).
-  { slug: 'hirelens', from: 'hirelens/docs/demo.gif', to: 'preview.webp', animated: true },
+  // Animated WebP from the CandidLens demo GIF (16 frames).
+  { slug: 'candidlens', from: 'candidlens/docs/demo.gif', to: 'preview.webp', animated: true },
   // A scroll through the live ForecastGPT site, hero to sample report: 46 CDP
   // frames joined by sharp on 2026-10-16 (docs/media-src), served as-is.
   { slug: 'forecastgpt', from: './docs/media-src/forecastgpt-scroll.webp', to: 'preview.webp' },
@@ -69,6 +80,8 @@ const previews = [
   { slug: 'ydirect', from: 'ydirect/assets/demo/ydirect-product-tour.webm', to: 'tour.webm' },
   // SearchScribe's workspace walkthrough (6 frames: article, SEO, HTML, sources, versions).
   { slug: 'searchscribe', from: 'SearchScribe_AI_Studio/screenshots/studio-workflow.gif', to: 'preview.webp', animated: true },
+  // Four screens of the current build from PyTurbo's docs, 1.6 s each.
+  { slug: 'pyturbo', frames: PYTURBO_SCREENS, delay: 1600, pixel: true, to: 'preview.webp', animated: true },
 ]
 
 /**
@@ -79,12 +92,14 @@ const previews = [
  */
 const FILM_WIDTH = 960
 const films = [
-  { slug: 'hirelens', from: 'hirelens/docs/demo.gif', page: 0 },
+  { slug: 'candidlens', from: 'candidlens/docs/demo.gif', page: 0 },
   { slug: 'searchscribe', from: 'SearchScribe_AI_Studio/screenshots/studio-workflow.gif', page: 0 },
   // 20 frames of the live site, 900 wide, captured 2026-10-21 (docs/media-src), served as-is.
   { slug: 'forecastgpt', from: './docs/media-src/forecastgpt-scroll-900.webp', page: 0, copy: true },
   // The product tour as a GIF (82 frames); the still is "Search. 2 results.".
   { slug: 'ydirect', from: 'ydirect/assets/demo/ydirect-demo.gif', page: 45 },
+  // The same four screens, larger; the still is the desktop.
+  { slug: 'pyturbo', frames: PYTURBO_SCREENS, delay: 2200, pixel: true, page: 0 },
 ]
 
 /** Case-page stills, 16:10 at 800 and 1280 wide. */
@@ -99,13 +114,42 @@ const stills = [
 ]
 
 const kb = (file) => `${(statSync(file).size / 1024).toFixed(1)} KiB`
-/** "./x" is inside this repo; anything else is under MEDIA_SRC. */
-const source = (from) => (from.startsWith('./') ? join(root, from) : join(src, from))
+/** Clone folders that kept a repo's old name: CandidLens was cloned as hirelens. */
+const OLD_CLONE_NAMES = { candidlens: 'hirelens' }
 
-for (const poster of posters) {
+/** "./x" is inside this repo; anything else is under MEDIA_SRC. */
+const source = (from) => {
+  if (from.startsWith('./')) return join(root, from)
+  const path = join(src, from)
+  const [repo, ...rest] = from.split('/')
+  return existsSync(path) || !OLD_CLONE_NAMES[repo] ? path : join(src, OLD_CLONE_NAMES[repo], ...rest)
+}
+
+/** An optional slug argument limits the run to one project. */
+const only = process.argv[2]
+const pick = (list) => (only ? list.filter((item) => item.slug === only) : list)
+
+/** Doubles a pixel-art image with nearest-neighbour, as a PNG buffer. */
+const doubled = async (path) => {
+  const { width } = await sharp(path).metadata()
+  return sharp(path).resize({ width: width * 2, kernel: 'nearest' }).png().toBuffer()
+}
+
+/** An entry's input for sharp: its path, or a buffer for pixel art and joined frames. */
+const load = async (item) => {
+  if (item.frames) {
+    const frames = await Promise.all(item.frames.map((from) => (item.pixel ? doubled(source(from)) : source(from))))
+    return sharp(frames, { join: { animated: true } })
+      .webp({ lossless: true, delay: item.frames.map(() => item.delay), loop: 0 })
+      .toBuffer()
+  }
+  return item.pixel ? doubled(source(item.from)) : source(item.from)
+}
+
+for (const poster of pick(posters)) {
   const dir = join(out, poster.slug)
   mkdirSync(dir, { recursive: true })
-  const input = source(poster.from)
+  const input = await load(poster)
 
   for (const width of WIDTHS) {
     const base = () => {
@@ -121,10 +165,10 @@ for (const poster of posters) {
   }
 }
 
-for (const preview of previews) {
+for (const preview of pick(previews)) {
   const dir = join(out, preview.slug)
   mkdirSync(dir, { recursive: true })
-  const input = source(preview.from)
+  const input = await load(preview)
   const target = join(dir, preview.to)
 
   if (preview.animated) {
@@ -138,10 +182,10 @@ for (const preview of previews) {
   console.log(`${preview.slug} ${preview.to}: ${kb(target)}`)
 }
 
-for (const film of films) {
+for (const film of pick(films)) {
   const dir = join(out, film.slug)
   mkdirSync(dir, { recursive: true })
-  const input = source(film.from)
+  const input = await load(film)
   const target = join(dir, 'film.webp')
   if (film.copy) copyFileSync(input, target)
   else
@@ -158,7 +202,7 @@ for (const film of films) {
   console.log(`${film.slug} film.webp ${width}x${pageHeight ?? height}: ${kb(target)}; still ${kb(join(dir, `film-${FILM_WIDTH}.avif`))}`)
 }
 
-for (const still of stills) {
+for (const still of pick(stills)) {
   const dir = join(out, still.slug)
   mkdirSync(dir, { recursive: true })
   for (const width of STILL_WIDTHS) {
