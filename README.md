@@ -119,7 +119,16 @@ Node, so the Linux runner builds exactly what Windows does. The share cards,
 favicons and media are committed, so CI needs neither a browser nor sharp. Pull
 requests into `main` run the same build as a check, without deploying.
 
-## Reuse
+## License
 
-The writing, case studies and images are mine; please don't reuse them as your
-own. If something in the build setup is useful to you, take it.
+The code is open source under the [MIT License](LICENSE): the build setup,
+components, styles, client scripts and generator scripts. Take what's useful.
+
+The content is not covered, and all rights are reserved. That means:
+- the writing: the copy, case studies and data in `src/data/`
+- the images: the project media, screenshots, share cards and favicon mark in
+  `public/` and `docs/`
+- the resume, `public/resume.pdf`
+
+Please don't reuse the content as your own. The fonts keep their own licenses
+(SIL Open Font License) through Fontsource.
