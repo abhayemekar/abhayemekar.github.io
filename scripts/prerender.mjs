@@ -3,7 +3,7 @@
  * llms.txt, robots.txt and CNAME generated from the same data.
  *
  * The site's address lives in one place, profile.siteUrl (src/data/profile.ts).
- * Moving from the custom domain to abhay-yemekar.github.io is that one line:
+ * Moving from the custom domain to abhayemekar.github.io is that one line:
  * CNAME is then left out, since a github.io address takes none.
  *
  * Runs after `vite build` (client: CSS, fonts, src/client/main.ts, and the

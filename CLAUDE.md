@@ -354,12 +354,19 @@ These are the owner's rules, not preferences.
 
 ## Deploy
 
+The repo is `abhayemekar/abhayemekar.github.io`, in the **abhayemekar**
+organisation. It moved there from the personal account on 2026-12-09, so its
+fallback address is `abhayemekar.github.io`; the old
+`abhay-yemekar/abhay-yemekar.github.io` URLs redirect. The domain abhayemekar.me
+is verified for the org (the `_github-pages-challenge-abhayemekar` TXT record
+at Namecheap: never delete it), and HTTPS is enforced.
+
 Pushing to `main` triggers `.github/workflows/deploy.yml`: `npm ci` →
 `npm run build` → `upload-pages-artifact` → `deploy-pages`. The build includes the
 prerender and the budget check, all plain Node, so it runs the same on the Linux
 runner. Pages source is set to GitHub Actions. `base` is `/` because the site is
 served from the root of a domain. That's the apex abhayemekar.me today, and it
-would equally be `abhay-yemekar.github.io`, which redirects there while the
+would equally be `abhayemekar.github.io`, which redirects there while the
 custom domain is set. The address is one constant, `profile.siteUrl`. The
 prerender derives the canonical URLs, sitemap, `robots.txt`, `llms.txt` and
 `CNAME` from it. To drop the custom domain:
