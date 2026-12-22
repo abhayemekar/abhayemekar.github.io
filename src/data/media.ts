@@ -81,7 +81,7 @@ export const projectMedia: Record<string, ProjectMedia> = {
     stills: [
       {
         name: 'masking',
-        alt: 'yDirect’s Chrome Web Store screenshot for visual masking: "Hide the preview. Keep the title." beside a snippet list with the text masked, and the note "Masking is not encryption."',
+        alt: 'yDirect’s Chrome Web Store screenshot for visual masking: "Sharing your screen? Hide the text." beside a support ticket and a snippet list with its titles readable and its text masked, and the note "Masking hides text on screen. It is not encryption."',
         caption: 'Optional visual masking, from the Chrome Web Store listing.',
       },
     ],
@@ -92,7 +92,7 @@ export const projectMedia: Record<string, ProjectMedia> = {
     film: {
       width: 960,
       height: 533,
-      alt: 'Four PyTurbo screens in turn: the blue desktop with a hello-world program, the Run menu open with Trace into and Step over, a debugging session with an Evaluate dialog showing value = 4 over three source windows, and the Colors dialog for the IDE palette.',
+      alt: 'Four PyTurbo screens in turn: the blue desktop with a hello-world program, the Run menu open with Trace into and Step over, a paused debugging session with an Evaluate dialog showing value = 4 over the highlighted line, and the Colors dialog for the IDE palette.',
       caption: 'Four screens of the current build, in turn: the desktop, the Run menu, the debugger’s Evaluate dialog and the Colors settings.',
     },
   },
