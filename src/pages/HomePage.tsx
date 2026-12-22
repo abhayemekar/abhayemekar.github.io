@@ -5,10 +5,11 @@ import { FeaturedProjects } from '../components/FeaturedProjects'
 import { Footer } from '../components/Footer'
 import { Hero } from '../components/Hero'
 import { Nav } from '../components/Nav'
+import { Proof } from '../components/Proof'
 import { Skills } from '../components/Skills'
 import { SkipLink } from '../components/SkipLink'
 
-/** The v4 order (docs/V4-PLAN.md): who, then the work, then the record. The footer is the contact. */
+/** Who, one line of proof, then the work, then the record (docs/V5-PLAN.md). The footer is the contact. */
 export function HomePage() {
   return (
     <>
@@ -16,6 +17,7 @@ export function HomePage() {
       <Nav page="home" />
       <main id="main">
         <Hero />
+        <Proof />
         <About />
         <FeaturedProjects />
         <Experience />

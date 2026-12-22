@@ -87,8 +87,6 @@ export type CaseStudy = {
   architecture: { diagram: DiagramSpec; caption: string }
   /** Shows the interactive CandidLens explainer (real engine output) after the architecture. */
   explainer?: boolean
-  /** Set while decision wording awaits Abhay's confirmation (Gate 3). */
-  decisionsDraft?: boolean
   decisions: Decision[]
   evaluation?: { method: string; results: (Measured | Todo)[]; note?: string }
   outcome: { facts: string[]; metrics?: Measured[] }
@@ -342,7 +340,6 @@ export const caseStudies: CaseStudy[] = [
       diagram: candidlensDiagram,
       caption: 'The model proposes; code verifies. Embeddings (pgvector) power search and Ask, never scoring.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'The model quotes; code finds the quote.',
@@ -443,7 +440,6 @@ export const caseStudies: CaseStudy[] = [
       caption:
         'The model plans, selects and writes; code fetches, checks, renders and sanitises. No step lets model text reach the page as markup.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'The model returns JSON; a template writes the HTML.',
@@ -537,7 +533,6 @@ export const caseStudies: CaseStudy[] = [
       caption:
         'The numbers never pass through the model as raw text: code parses them out of the filings and hands them over.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'Code extracts the numbers.',
@@ -623,7 +618,6 @@ export const caseStudies: CaseStudy[] = [
       caption:
         'Copying never needs the network. Backup and sharing do, and the server validates every one of those requests.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'A native side panel, not an injected iframe.',
@@ -708,8 +702,7 @@ export const caseStudies: CaseStudy[] = [
       diagram: pyturboDiagram,
       caption: 'Python never runs where your work is saved. Only a checked message channel crosses from the editor to the runtime.',
     },
-    // Written from the repo's plan, decisions and runtime-boundary docs; awaiting Abhay's read.
-    decisionsDraft: true,
+    // Written from the repo's plan, decisions and runtime-boundary docs. Abhay approved all five studies on 2026-12-22.
     decisions: [
       {
         title: 'Run Python on its own origin.',

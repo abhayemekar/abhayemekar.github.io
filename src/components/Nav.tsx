@@ -20,10 +20,10 @@ export function Nav({ page }: NavProps) {
   const onHome = page === 'home'
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-bg/85 backdrop-blur-md" data-nav>
+    <header className="sticky top-0 z-50 bg-field" data-nav>
       <nav aria-label="Primary" className="u-container">
-        <div className="flex h-16 items-center justify-between gap-4">
-          <a href={onHome ? '#top' : '/'} className="text-[1.0625rem] font-semibold whitespace-nowrap text-fg no-underline">
+        <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
+          <a href={onHome ? '#top' : '/'} className="text-[1.0625rem] font-bold whitespace-nowrap sm:text-[1.125rem] text-fg no-underline">
             {profile.name}
           </a>
 
@@ -36,7 +36,7 @@ export function Nav({ page }: NavProps) {
                     href={onHome ? `#${item.id}` : `/#${item.id}`}
                     {...(onHome ? { 'data-spy': '' } : {})}
                     {...(page === 'case' && item.id === 'work' ? { 'aria-current': 'true' as const } : {})}
-                    className="u-tap px-2.5 text-small text-fg-muted no-underline transition-colors duration-(--duration-fast) hover:text-fg lg:px-3 [&[aria-current]]:text-fg [&[aria-current]]:underline [&[aria-current]]:decoration-mark [&[aria-current]]:decoration-2 [&[aria-current]]:underline-offset-[0.5em]"
+                    className="u-tap px-2.5 text-body text-fg no-underline decoration-2 underline-offset-[0.4em] hover:underline lg:px-3 [&[aria-current]]:underline [&[aria-current]]:decoration-mark [&[aria-current]]:decoration-[3px]"
                   >
                     {item.nav}
                   </a>
@@ -52,7 +52,7 @@ export function Nav({ page }: NavProps) {
         </div>
       </nav>
       {/* Reading progress: a CSS scroll-driven hairline, where supported. */}
-      <div className="scroll-progress absolute inset-x-0 -bottom-px h-px bg-mark" aria-hidden="true" />
+      <div className="scroll-progress absolute inset-x-0 bottom-0 h-[3px] bg-mark" aria-hidden="true" />
     </header>
   )
 }

@@ -36,8 +36,8 @@ const CHROME_CANDIDATES = [
 const chrome = CHROME_CANDIDATES.find((path) => existsSync(path))
 if (!chrome) throw new Error('No Chrome or Edge found. Set CHROME_PATH.')
 
-// The v4 light tokens (palette A): the cards match the site a visitor lands on.
-const T = { bg: '#faf8f3', fg: '#171412', muted: '#4d4842', subtle: '#68625a', accent: '#b4410c', mark: '#e85d14', wash: 'rgb(255 106 31 / 0.18)', rule: 'rgb(23 20 18 / 0.12)' }
+// The v5 light tokens (Monsoon): the cards match the site a visitor lands on.
+const T = { bg: '#97e0b2', fg: '#06302a', muted: '#06302a', subtle: '#06302a', accent: '#06302a', mark: '#cc1c5e', wash: '#ffc6da', rule: '#06302a' }
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -48,12 +48,12 @@ const marked = (text, mark) =>
 function cardHtml(card) {
   const title = marked(card.title, card.mark)
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: D; src: url('${font('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2')}'); font-weight: 400 700; font-stretch: 75% 100%; }
+@font-face { font-family: D; src: url('${font('@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2')}'); font-weight: 100 800; }
 * { margin: 0; box-sizing: border-box; }
 html, body { width: 1200px; height: 630px; overflow: hidden; }
 body { background: ${T.bg}; color: ${T.fg}; font-family: D, Arial, sans-serif; padding: 64px 80px 56px; display: flex; flex-direction: column; }
 .eyebrow { font: 500 26px/1 D, sans-serif; color: ${T.subtle}; }
-h1 { font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 40px; }
+h1 { font-weight: 800; letter-spacing: -0.045em; line-height: 1; margin-top: 40px; }
 .home h1 { font-size: 104px; }
 .case h1 { font-size: 120px; }
 .ev { white-space: nowrap; color: ${T.fg}; background: ${T.wash}; box-shadow: inset 0 -3px 0 ${T.mark}; padding: 0 0.08em; border-radius: 3px; }

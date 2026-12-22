@@ -26,7 +26,7 @@ export function Footer({ page }: { page: 'home' | 'case' }) {
         <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <h2 id="contact-heading" className="m-0 max-w-[24ch] text-h2">
-              Open to AI engineering roles and <span className="u-accent">interesting problems.</span>
+              Open to AI engineering roles and interesting problems.
             </h2>
             <p className="m-0 mt-3 max-w-[48ch] text-fg-muted">
               The fastest way to reach me is email. I read everything and reply to anything specific.

@@ -2,6 +2,7 @@
  * The JavaScript every page loads. Every page arrives as complete HTML from the
  * prerender, so this only adds behaviour, and the site works fully without it:
  * - the theme toggle and the nav's current section
+ * - the hero's lens, a separate chunk loaded after first paint
  * - the CandidLens explainer and the case-page films, separate chunks, where
  *   the page has them
  * - the motion layer (src/client/motion), loaded after first paint when
@@ -50,3 +51,7 @@ const afterFirstPaint = (run: () => void) => {
   else window.addEventListener('load', idle, { once: true })
 }
 if (root.dataset.motion === 'on') afterFirstPaint(syncMotion)
+
+// The lens answers the pointer, so it loads whatever the motion setting.
+const hero = document.querySelector<HTMLElement>('[data-hero]')
+if (hero) afterFirstPaint(() => void import('./lens').then(({ initLens }) => initLens(hero)))

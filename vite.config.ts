@@ -2,18 +2,17 @@ import { defineConfig, type Plugin } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
 /**
- * The face of the hero headline, which is the page's LCP element (v4: the role,
- * in Instrument Sans). Instrument Serif Italic is used further down only, so
- * it isn't preloaded.
+ * The face of the hero headline, which is the page's LCP element: the role, in
+ * Anek Latin.
  */
-const HERO_FACES = ['instrument-sans-latin-wdth-normal']
+const HERO_FACES = ['anek-latin-latin-wght-normal']
 
 /**
  * Injects a <link rel="preload"> for each of the hero headline's fonts.
  *
  * This has to be a plugin rather than a literal tag in index.html: Vite
  * content-hashes font filenames, and the hash is only known once the bundle is
- * emitted. The mono face carries 13px labels, and its metric-matched fallback
+ * emitted. The mono face is used further down only, and its metric-matched fallback
  * swaps without visible movement, so it isn't preloaded.
  */
 function preloadHeroFonts(): Plugin {

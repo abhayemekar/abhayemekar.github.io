@@ -18,7 +18,7 @@ export function NotFoundPage() {
       <main id="main" className="u-container py-16 lg:py-24">
         <p className="u-label m-0 text-fg-subtle">404 · not found</p>
         <h1 className="mt-6 max-w-[16ch] text-title">
-          There’s <span className="u-evidence u-accent">no evidence</span> of that page.
+          There’s <span className="u-evidence">no evidence</span> of that page.
         </h1>
         <p className="mt-6 max-w-[48ch] text-lede text-fg-muted">
           It may have moved when the site was rebuilt. The work is all still here:

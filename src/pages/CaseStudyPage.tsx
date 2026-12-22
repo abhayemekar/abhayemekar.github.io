@@ -54,11 +54,12 @@ function Sidenote({ cites, children }: { cites?: SourceRef[]; children?: ReactNo
  * A section: the heading sits in its own column (pinned while the section
  * scrolls, from 1024px), the body in the other eight. Wide sections (the
  * diagram, the explainer) take the full width under their heading. `index`
- * only keys the heading's id; v4 shows no section numerals.
+ * only keys the heading's id; no section numerals show. `id` is for a section
+ * other pages link to.
  */
-function CaseSection({ index, title, children, wide }: { index: string; title: string; children: ReactNode; wide?: boolean }) {
+function CaseSection({ index, title, children, wide, id }: { index: string; title: string; children: ReactNode; wide?: boolean; id?: string }) {
   return (
-    <section aria-labelledby={`s-${index}`} className="grid gap-x-8 gap-y-6 border-t border-border py-12 lg:grid-cols-12 lg:py-16">
+    <section id={id} aria-labelledby={`s-${index}`} className="grid scroll-mt-16 gap-x-8 gap-y-6 border-t border-border py-12 lg:grid-cols-12 lg:py-16">
       <div className={wide ? 'lg:col-span-12' : 'lg:sticky lg:top-24 lg:col-span-4 lg:self-start'}>
         <h2 id={`s-${index}`} className="m-0 text-section" data-split>
           {title}
@@ -162,11 +163,6 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           )}
 
           <CaseSection index={idx()} title="Decisions">
-            {study.decisionsDraft && import.meta.env.DEV && (
-              <p className="u-meta mb-4 text-fg-subtle">
-                <span className="u-todo">TODO: confirm decision wording with Abhay (Gate 3)</span>
-              </p>
-            )}
             {study.decisions.map((decision) => (
               <div key={decision.title} className={`${ROW} mb-5`}>
                 <div className="rounded-card border border-border bg-bg-elev px-6 py-5">
@@ -196,7 +192,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           </CaseSection>
 
           {study.evaluation && (
-            <CaseSection index={idx()} title="Evaluation">
+            <CaseSection index={idx()} title="Evaluation" id="evaluation">
               <div className={ROW}>
                 <div>
                   <p className="mt-0 mb-5">{study.evaluation.method}</p>
