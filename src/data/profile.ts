@@ -48,13 +48,11 @@ const ROLE_LINES = ['Full-stack', 'AI Engineer'] as const
  * Hero copy (v5, docs/V5-PLAN.md): the role is the heading, then the headline,
  * then where he works. `inside` is what the lens shows: the tools behind the
  * words, all of them in the case studies, and how CandidLens checks a score.
- * `evidence` is the headline clause that carries the mark on the share card.
  */
 export const hero = {
   role: ROLE_LINES.join(' '),
   roleLines: ROLE_LINES,
   headline: 'I build AI systems that show their work.',
-  evidence: 'show their work',
   lede: 'Agents, RAG pipelines, and the backends that ship them.',
   now: `${profile.jobTitle} at ${profile.company} in ${profile.city}. Before that, Tata Elxsi, including work for Mahindra & Mahindra.`,
   primaryCta: { label: 'View projects', href: '#work' },

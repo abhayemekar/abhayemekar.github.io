@@ -11,7 +11,7 @@ const KIND_LABEL: Record<DiagramNode['kind'], string> = {
 
 /**
  * An architecture diagram with one grammar across every case study: dashed =
- * LLM step, solid = deterministic code, pill = data, orange = the trust path.
+ * LLM step, solid = deterministic code, pill = data, pink = the trust path.
  *
  * The SVG only shows from 1280px: at 12.4 viewBox units the smallest labels
  * render at 13.07px there, and would drop under 13px on anything narrower.
@@ -28,7 +28,7 @@ export function Diagram({ spec, caption }: { spec: DiagramSpec; caption: string 
   const titleId = `dg-${spec.title.replace(/\W+/g, '-').toLowerCase()}`
 
   return (
-    <figure className="m-0 rounded-card border border-border bg-bg-elev p-5 lg:p-6">
+    <figure className="m-0 rounded-card bg-bg-2 p-5 lg:p-7">
       <svg
         viewBox={`0 0 ${spec.width} ${spec.height}`}
         role="img"
@@ -114,7 +114,7 @@ export function Diagram({ spec, caption }: { spec: DiagramSpec; caption: string 
 
       <figcaption className="u-meta mt-4 text-fg-subtle">
         <span className="mr-4 hidden xl:inline">
-          dashed = LLM step · solid = code · pill = data · orange = evidence path
+          Dashed: LLM step. Solid: code. Pill: data. Pink: the evidence path.
         </span>
         {caption}
       </figcaption>

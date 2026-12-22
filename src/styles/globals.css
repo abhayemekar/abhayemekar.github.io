@@ -7,6 +7,7 @@
 @import './check.css';
 @import './stack.css';
 @import './footer.css';
+@import './print.css';
 
 /*
  * v5 tokens: "Monsoon" (docs/V5-PLAN.md). Mint ground for the header and hero,
@@ -210,13 +211,6 @@
     letter-spacing: var(--text-meta--letter-spacing);
   }
 
-  /* A small label over a group: sans, medium weight, no brackets or capitals. */
-  .u-label {
-    font-size: var(--text-meta);
-    font-weight: 500;
-    line-height: var(--text-meta--line-height);
-  }
-
   /* Display type outside a heading element: the heading cut. */
   .u-display {
     font-family: var(--font-display);
@@ -230,19 +224,17 @@
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--color-border-strong);
+    border: 2px solid var(--color-fg);
     border-radius: 999px;
     color: var(--color-fg);
     transition:
       background-color var(--duration-base) var(--ease-hover),
       color var(--duration-base) var(--ease-hover),
-      border-color var(--duration-base) var(--ease-hover),
       transform var(--duration-slow) var(--ease-entrance);
   }
 
   .group:hover .u-arrow-ring,
   .group:focus-visible .u-arrow-ring {
-    border-color: var(--color-fg);
     background-color: var(--color-fg);
     color: var(--color-bg);
   }

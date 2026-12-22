@@ -1,5 +1,6 @@
 /**
- * Renders the 1200×630 Open Graph cards into public/og/<slug>.png.
+ * Renders the 1200×630 share cards (Open Graph) into public/og/<slug>.png: the
+ * page's own colour, its title, and the lens over it.
  *
  *   npm run gen:og
  *
@@ -36,36 +37,54 @@ const CHROME_CANDIDATES = [
 const chrome = CHROME_CANDIDATES.find((path) => existsSync(path))
 if (!chrome) throw new Error('No Chrome or Edge found. Set CHROME_PATH.')
 
-// The v5 light tokens (Monsoon): the cards match the site a visitor lands on.
-const T = { bg: '#97e0b2', fg: '#06302a', muted: '#06302a', subtle: '#06302a', accent: '#06302a', mark: '#cc1c5e', wash: '#ffc6da', rule: '#06302a' }
+/** The light grounds of src/styles/tones.css: a card opens on the same colour as its page. */
+const TONES = {
+  mint: { bg: '#97e0b2', fg: '#06302a' },
+  deep: { bg: '#06302a', fg: '#dcf7e5' },
+  pink: { bg: '#ffc6da', fg: '#06302a' },
+  tint: { bg: '#e2f5e8', fg: '#06302a' },
+  pop: { bg: '#b5124f', fg: '#ffffff' },
+}
+/** What the lens shows (the light tokens in globals.css). */
+const INSIDE = { bg: '#06302a', line: '#ff9cc2' }
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** The evidence clause, wherever the line holds it, carries the wash and underline. */
-const marked = (text, mark) =>
-  mark && text.includes(mark) ? escape(text).replace(escape(mark), `<span class="ev">${escape(mark)}</span>`) : escape(text)
+/** Where the lens sits, and how big, in card pixels. */
+const HOME_LENS = { x: 860, y: 240, r: 145 }
+const CASE_LENS = { x: 945, y: 300, r: 235 }
+
+/** The name's size by its length, so a long one stays clear of the lens. */
+const nameSize = (name) => (name.length > 9 ? 110 : 148)
 
 function cardHtml(card) {
-  const title = marked(card.title, card.mark)
+  const tone = TONES[card.tone]
+  const home = card.slug === 'home'
+  const lens = home ? HOME_LENS : CASE_LENS
+  const lines = card.lines.map((line) => `<span>${escape(line)}</span>`).join('')
+  const poster = card.poster && pathToFileURL(join(root, 'public', 'media', card.poster)).href
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: D; src: url('${font('@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2')}'); font-weight: 100 800; }
 * { margin: 0; box-sizing: border-box; }
 html, body { width: 1200px; height: 630px; overflow: hidden; }
-body { background: ${T.bg}; color: ${T.fg}; font-family: D, Arial, sans-serif; padding: 64px 80px 56px; display: flex; flex-direction: column; }
-.eyebrow { font: 500 26px/1 D, sans-serif; color: ${T.subtle}; }
-h1 { font-weight: 800; letter-spacing: -0.045em; line-height: 1; margin-top: 40px; }
-.home h1 { font-size: 104px; }
-.case h1 { font-size: 120px; }
-.ev { white-space: nowrap; color: ${T.fg}; background: ${T.wash}; box-shadow: inset 0 -3px 0 ${T.mark}; padding: 0 0.08em; border-radius: 3px; }
-.sub { font-size: 40px; line-height: 1.25; color: ${T.muted}; margin-top: 28px; max-width: 32ch; }
-.pattern { font: 600 26px/1 D, sans-serif; color: ${T.accent}; margin-top: 28px; }
-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid ${T.rule}; padding-top: 24px; font: 400 26px/1 D, sans-serif; color: ${T.subtle}; }
-footer b { font: 600 30px/1 D, sans-serif; color: ${T.fg}; }
-</style></head><body class="${card.slug === 'home' ? 'home' : 'case'}">
-<p class="eyebrow">${escape(card.eyebrow)}</p>
-<h1>${title}</h1>
-${card.subtitle ? `<p class="sub">${marked(card.subtitle, card.mark)}</p>` : ''}
-${card.pattern ? `<p class="pattern">${escape(card.pattern)}</p>` : ''}
+body { position: relative; background: ${tone.bg}; color: ${tone.fg}; font-family: D, Arial, sans-serif; }
+.name { position: absolute; left: 64px; font-weight: 800; letter-spacing: -0.05em; }
+.name span { display: block; white-space: nowrap; }
+.home .name { top: 62px; left: 57px; font-size: 218px; line-height: 0.8; }
+.case .name { top: 150px; width: 640px; font-size: ${nameSize(card.lines[0])}px; line-height: 0.9; }
+.case .name span { white-space: normal; }
+.bones { color: transparent; -webkit-text-stroke: 3px ${INSIDE.line}; }
+.inside { position: absolute; inset: 0; background: ${INSIDE.bg}; clip-path: circle(${lens.r}px at ${lens.x}px ${lens.y}px); }
+.inside img { position: absolute; left: ${lens.x - lens.r}px; top: ${lens.y - lens.r}px; width: ${lens.r * 2}px; height: ${lens.r * 2}px; object-fit: cover; object-position: left top; }
+.ring { position: absolute; left: ${lens.x - lens.r}px; top: ${lens.y - lens.r}px; width: ${lens.r * 2}px; height: ${lens.r * 2}px; border-radius: 50%; box-shadow: 0 0 0 9px ${tone.fg}, 0 0 0 12px ${tone.bg}, 0 0 0 15px ${tone.fg}, 16px 24px 0 11px rgb(0 0 0 / 0.16); }
+.sub { position: absolute; left: 64px; bottom: ${home ? 104 : 118}px; width: ${home ? 1000 : 600}px; font-size: ${home ? 42 : 36}px; font-weight: 500; line-height: 1.2; text-wrap: balance; }
+footer { position: absolute; left: 64px; right: 64px; bottom: 44px; display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; line-height: 1; }
+footer b { font-weight: 700; }
+</style></head><body class="${home ? 'home' : 'case'}">
+<h1 class="name">${lines}</h1>
+<div class="inside">${poster ? `<img src="${poster}">` : `<div class="name bones">${lines}</div>`}</div>
+<div class="ring"></div>
+<p class="sub">${escape(card.subtitle)}</p>
 <footer><b>Abhay Yemekar</b><span>${escape(card.footer)}</span></footer>
 </body></html>`
 }

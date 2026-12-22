@@ -33,7 +33,7 @@ function uniqueSources(results: (Measured | Todo)[]) {
 function Sidenote({ cites, children }: { cites?: SourceRef[]; children?: ReactNode }) {
   if (!cites?.length && !children) return null
   return (
-    <aside className="u-meta mt-1 mb-6 self-start border-l-2 border-mark pl-3 text-fg-subtle min-[1100px]:mb-0">
+    <aside className="u-meta mt-1 mb-6 self-start border-l-[3px] border-mark pl-3 text-fg-subtle min-[1100px]:mb-0">
       {children}
       {cites?.map((cite) => (
         <a
@@ -59,7 +59,7 @@ function Sidenote({ cites, children }: { cites?: SourceRef[]; children?: ReactNo
  */
 function CaseSection({ index, title, children, wide, id }: { index: string; title: string; children: ReactNode; wide?: boolean; id?: string }) {
   return (
-    <section id={id} aria-labelledby={`s-${index}`} className="grid scroll-mt-16 gap-x-8 gap-y-6 border-t border-border py-12 lg:grid-cols-12 lg:py-16">
+    <section id={id} aria-labelledby={`s-${index}`} className="grid scroll-mt-16 gap-x-10 gap-y-6 border-t-2 border-fg py-12 lg:grid-cols-12 lg:py-16">
       <div className={wide ? 'lg:col-span-12' : 'lg:sticky lg:top-24 lg:col-span-4 lg:self-start'}>
         <h2 id={`s-${index}`} className="m-0 text-section">
           {title}
@@ -88,43 +88,48 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
     <>
       <SkipLink />
       <Nav page="case" />
-      <main id="main" className="u-container">
-        <header className="pt-10 pb-12 lg:pt-14 lg:pb-16">
-          <p className="u-label m-0 text-fg-subtle">
-            <a href="/#work" className="u-link text-fg-muted">
-              Projects
-            </a>{' '}
-            / {study.name}
-          </p>
-          <div className="mt-6 grid gap-x-8 gap-y-10 lg:mt-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 lg:self-center">
-              <h1 className="m-0 text-title">
-                {/* The project's name morphs here from its card on the home page (cross-document view transition). */}
-                <span className="vt inline-block" style={vt(study.slug)}>
-                  {study.name}
+      <main id="main">
+        {/* The page opens on its tile's colour, so it reads as the same thing seen closer. */}
+        <header className="tone pt-8 pb-10 lg:pt-10 lg:pb-14" data-tone={study.tile.tone}>
+          <div className="u-container">
+            <p className="m-0">
+              <a href="/#work" className="u-tap gap-2 font-semibold text-fg no-underline">
+                <span className="rotate-180">
+                  <ForwardArrow />
                 </span>
-              </h1>
-              {study.formerly && <p className="u-meta m-0 mt-2 text-fg-subtle">Formerly {study.formerly.name}</p>}
-              <p className="m-0 mt-4 max-w-[40ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-snug">{study.tagline}</p>
-              <div className="mt-6">
-                <LinkRow links={study.links} />
+                <span className="u-link">All projects</span>
+              </a>
+            </p>
+            <div className="mt-6 grid gap-x-10 gap-y-10 lg:mt-8 lg:grid-cols-12">
+              <div className="lg:col-span-7 lg:self-center">
+                <h1 className="m-0 text-title">
+                  {/* The project's name morphs here from its tile on the home page (cross-document view transition). */}
+                  <span className="vt inline-block" style={vt(study.slug)}>
+                    {study.name}
+                  </span>
+                </h1>
+                {study.formerly && <p className="m-0 mt-3 text-fg-muted">Formerly {study.formerly.name}</p>}
+                <p className="m-0 mt-5 max-w-[34ch] text-[clamp(1.25rem,2vw,1.625rem)] leading-snug font-medium text-pretty">{study.tagline}</p>
+                <div className="mt-5">
+                  <LinkRow links={study.links} />
+                </div>
               </div>
+              <figure className="m-0 overflow-hidden rounded-card lg:col-span-5 lg:self-center">
+                <Poster slug={study.slug} sizes="(min-width: 1024px) 38vw, calc(100vw - 2.5rem)" priority />
+              </figure>
             </div>
-            <figure className="m-0 overflow-hidden rounded-card border border-border lg:col-span-5 lg:self-end">
-              <Poster slug={study.slug} sizes="(min-width: 1024px) 38vw, calc(100vw - 2.5rem)" priority />
-            </figure>
+            <dl className="m-0 mt-10 grid gap-x-10 gap-y-6 border-t-2 border-fg pt-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+              {glance.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-fg-muted">{label}</dt>
+                  <dd className="m-0 mt-1 font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <dl className="mt-12 grid gap-x-8 border-t border-border sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-            {glance.map(([label, value]) => (
-              <div key={label} className="border-b border-border py-5 lg:border-b-0">
-                <dt className="u-label text-fg-subtle">{label}</dt>
-                <dd className="m-0 mt-2 text-small">{value}</dd>
-              </div>
-            ))}
-          </dl>
         </header>
 
-        <div>
+        <div className="u-container [&>section:first-child]:border-t-0">
           <CaseSection index={idx()} title="The problem">
             <p className="max-w-(--container-prose)">{study.problem}</p>
           </CaseSection>
@@ -165,22 +170,22 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           <CaseSection index={idx()} title="Decisions">
             {study.decisions.map((decision) => (
               <div key={decision.title} className={`${ROW} mb-5`}>
-                <div className="rounded-card border border-border bg-bg-elev px-6 py-5">
+                <div className="rounded-card bg-bg-2 px-6 py-6">
                   <h3 className="mb-4 text-h3">{decision.title}</h3>
-                  <dl className="m-0 grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-2 text-small">
-                    <dt className="u-meta pt-1 text-fg-subtle">Chose</dt>
+                  <dl className="m-0 grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-3">
+                    <dt className="font-semibold text-accent">Chose</dt>
                     <dd className="m-0">{decision.chose}</dd>
-                    <dt className="u-meta pt-1 text-fg-subtle">Over</dt>
+                    <dt className="font-semibold text-accent">Over</dt>
                     <dd className="m-0">{decision.over}</dd>
                     {decision.cost && (
                       <>
-                        <dt className="u-meta pt-1 text-fg-subtle">Cost</dt>
+                        <dt className="font-semibold text-accent">Cost</dt>
                         <dd className="m-0">{decision.cost}</dd>
                       </>
                     )}
                     {decision.gain && (
                       <>
-                        <dt className="u-meta pt-1 text-fg-subtle">Gain</dt>
+                        <dt className="font-semibold text-accent">Gain</dt>
                         <dd className="m-0">{decision.gain}</dd>
                       </>
                     )}
@@ -262,19 +267,16 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
             </CaseSection>
           )}
 
-          <nav aria-label="More case studies" className="border-t border-border py-12 lg:py-16">
-            <a href="/#work" className="u-meta u-tap u-link text-fg-muted">
-              All projects
-            </a>
-            {next && (
-              <a
-                href={`/work/${next.slug}/`}
-                className="group mt-6 flex items-center justify-between gap-6 rounded-card border border-border bg-bg-elev px-6 py-5 text-fg no-underline transition-colors duration-(--duration-base) hover:border-border-strong"
-              >
+        </div>
+
+        {next && (
+          <nav aria-label="More case studies">
+            <a href={`/work/${next.slug}/`} className="tone group block no-underline" data-tone={next.tile.tone}>
+              <span className="u-container flex items-center justify-between gap-6 py-10 lg:py-14">
                 <span className="min-w-0">
-                  <span className="u-label block text-fg-subtle">Next case study</span>
-                  <span className="mt-1 block">
-                    <span className="vt u-display inline-block text-h2" style={vt(next.slug)}>
+                  <span className="block">Next case study</span>
+                  <span className="mt-2 block">
+                    <span className="vt u-display inline-block text-title" style={vt(next.slug)}>
                       {next.name}
                     </span>
                   </span>
@@ -282,10 +284,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 <span className="u-arrow-ring">
                   <ForwardArrow />
                 </span>
-              </a>
-            )}
+              </span>
+            </a>
           </nav>
-        </div>
+        )}
       </main>
       <Footer page="case" />
     </>

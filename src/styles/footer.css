@@ -1,4 +1,10 @@
 /* The footer, on the hero's colour, and the About photo. */
+
+/* A mint "next case study" band would run into the mint footer below it. */
+nav > .tone[data-tone='mint'] {
+  border-bottom: 2px solid var(--color-fg);
+}
+
 .footer {
   padding-block: clamp(4rem, 8vw, 7rem) 2rem;
   background-color: var(--color-field);

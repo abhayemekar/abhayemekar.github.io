@@ -1,7 +1,7 @@
 # v5 plan: a page you can see inside
 
 Written on 2026-12-22 and updated the same day with the owner's choices.
-Status: **phases 1 to 3 are committed on `redesign/v5-lens`; phase 4 is built and
+Status: **phases 1 to 4 are committed on `redesign/v5-lens`; phase 5 is built and
 waits for the owner's OK**.
 The live site hasn't changed.
 
@@ -219,11 +219,30 @@ button from code. `clicktest.mjs` now clicks with a real pointer.
 
 The page is about 11 screens long on a laptop (thoufik.space is 8, islamalsoultan.com 30).
 
-Left for phase 5: the share cards and favicon are still orange, and the case
-pages, 404 page and print need their own pass.
+## Phase 5 results (2026-12-22)
 
-## Still assumed
+- **Case studies** open on their own tile's colour, and the "Next case study" band
+  has the next one's. Decisions show "Chose" and "Over" in kokum.
+- **Media frames** no longer open with a wipe, so a film can't be caught blank. Only
+  the architecture diagram still draws itself.
+- **Share cards:** the page's colour, its title, and the lens over a real
+  screenshot. The home card shows the lens over the headline.
+- **Icons:** a mint A with a pink bar on deep green.
+- **Print and "Save as PDF":** ink on white from either theme, his name at the
+  top, no controls, and all seven claims with their answers. The home page is 7
+  pages and CandidLens 6.
 
-| Question | Plan |
+| Check | Result |
 |---|---|
-| Dark theme | Kept. Its colours are in; phase 5 checks every page in it |
+| axe on all five case pages and the 404, 360 and 1280, both themes | 0 violations |
+| Sideways overflow on those six pages, six widths from 320 to 1920 | None |
+| Film, explainer, blind review, diagram, next and back links, by mouse | All work |
+| The old HireLens address | Lands on CandidLens |
+| Page transitions | Run with animations on, and stay off without them |
+| Lighthouse, phone, one run each | Home 99, CandidLens 99, PyTurbo 100; 100 in the other three categories |
+
+## Left for phase 6
+
+Lighthouse on every page, the contrast table, a link check that runs weekly, a
+content security policy, `CLAUDE.md` and `README.md`, then a pull request into
+`main`. Merging it puts v5 live, so that waits for the owner's word.

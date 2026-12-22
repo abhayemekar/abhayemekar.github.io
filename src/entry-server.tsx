@@ -160,22 +160,21 @@ export function llmsTxt(): string {
   ].join('\n')
 }
 
-/** Copy for the generated OG cards (scripts/gen-og.mjs), one per listed page. */
+/** Copy for the generated share cards (scripts/gen-og.mjs), one per listed page. */
 export const ogCards = [
   {
     slug: 'home',
-    eyebrow: 'Portfolio',
-    title: hero.role,
+    tone: 'mint',
+    lines: [...hero.roleLines],
     subtitle: hero.headline,
-    mark: hero.evidence,
     footer: host,
   },
   ...caseStudies.map((s) => ({
     slug: s.slug,
-    eyebrow: 'Case study',
-    title: s.og.title,
+    tone: s.tile.tone as string,
+    lines: [s.og.title],
     subtitle: s.og.subtitle,
-    pattern: s.pattern,
+    poster: `${s.slug}/poster-1024.webp`,
     footer: `${host}/work/${s.slug}`,
   })),
 ]

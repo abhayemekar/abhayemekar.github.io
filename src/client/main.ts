@@ -33,7 +33,7 @@ if (films.length) void import('./films').then(({ initFilms }) => initFilms(films
 
 const root = document.documentElement
 
-const animated = document.querySelector('[data-wipe], svg[data-diagram]') !== null
+const animated = document.querySelector('svg[data-diagram]') !== null
 let layer: Promise<typeof import('./motion/boot')> | undefined
 const syncMotion = () => {
   if (animated && root.dataset.motion === 'on') void (layer ??= import('./motion/boot')).then((motion) => motion.start())

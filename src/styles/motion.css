@@ -41,16 +41,8 @@ html:not([data-motion='on'])::view-transition-new(root) {
  * only below the fold; the same script takes it off, so nothing stays hidden.
  * While it sets up, transitions are off, so nothing animates out first.
  */
-[data-reveals-setup] :is([data-wipe] > :first-child, svg[data-draw] *) {
+[data-reveals-setup] svg[data-draw] * {
   transition: none !important;
-}
-
-[data-wipe] > :first-child {
-  transition: clip-path 1100ms var(--ease-expo);
-}
-
-[data-wipe].is-pending > :first-child {
-  clip-path: inset(100% 0 0 0);
 }
 
 /* The diagram: nodes pop in, then the edges draw, each on its own delay (--i). */

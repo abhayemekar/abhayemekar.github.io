@@ -16,16 +16,15 @@ export function NotFoundPage() {
       <SkipLink />
       <Nav page="other" />
       <main id="main" className="u-container py-16 lg:py-24">
-        <p className="u-label m-0 text-fg-subtle">404 · not found</p>
-        <h1 className="mt-6 max-w-[16ch] text-title">
+        <h1 className="m-0 max-w-[16ch] text-title">
           There’s <span className="u-evidence">no evidence</span> of that page.
         </h1>
         <p className="mt-6 max-w-[48ch] text-lede text-fg-muted">
           It may have moved when the site was rebuilt. The work is all still here:
         </p>
-        <ul className="m-0 mt-8 grid max-w-3xl list-none border-t border-border p-0">
+        <ul className="m-0 mt-8 grid max-w-3xl list-none border-t-2 border-fg p-0">
           {caseStudies.map((study) => (
-            <li key={study.slug} className="border-b border-border">
+            <li key={study.slug} className="border-b-2 border-fg">
               <a href={`/work/${study.slug}/`} className="group flex items-center justify-between gap-6 py-4 text-fg no-underline">
                 <span className="min-w-0">
                   <span className="vt u-display inline-block text-work" style={vt(study.slug)}>
