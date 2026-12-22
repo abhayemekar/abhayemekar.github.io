@@ -1,7 +1,7 @@
 # v5 plan: a page you can see inside
 
 Written on 2026-12-22 and updated the same day with the owner's choices.
-Status: **phases 1 and 2 are committed on `redesign/v5-lens`; phase 3 is built and
+Status: **phases 1 to 3 are committed on `redesign/v5-lens`; phase 4 is built and
 waits for the owner's OK**.
 The live site hasn't changed.
 
@@ -195,8 +195,32 @@ button from code. `clicktest.mjs` now clicks with a real pointer.
 | axe while playing, 360 and 1280, both themes | 0 violations |
 | Lighthouse, home | Phone, median of 3: 99 / 100 / 100 / 100, LCP 1.9 s, CLS 0. Desktop, one run: 100 × 4 |
 
-Left for later phases: sections keep the fade-up until phase 4, and the share
-cards and favicon stay orange until phase 5.
+## Phase 4 results (2026-12-22)
+
+- **About:** the owner's photo beside the story, and a line about life outside
+  work. The photo is cropped only. Its metadata is removed, and the original
+  isn't in the repo.
+- **Experience and Education:** plain rows under ink lines, with no cards or rail.
+- **Footer:** the hero's colour, a copy-email button, the privacy note, credits and
+  the date of the last update.
+- **Your visit:** counts projects opened (or held under the lens for 0.6 s) and
+  claims checked. It lives in the page's memory only.
+- The fade-up is gone from every section, on the case pages too. Those keep the
+  diagram that draws itself and the opening media frames.
+
+| Check | Result |
+|---|---|
+| Copy email with a real click | The address reaches the clipboard; the button says "Copied", then returns |
+| Your visit | Counts right, ignores a passing mouse, and stores nothing: no cookies, no local or session storage |
+| Photo | 13 or 37 kB. No location or camera data in the file |
+| axe, home while playing and yDirect, 360 and 1280, both themes | 0 violations |
+| Sideways overflow, six widths from 320 to 1920 | None |
+| Lighthouse, home | Phone, three runs: 99 / 100 / 100 / 100 each, LCP 1.9 s, CLS 0 |
+
+The page is about 11 screens long on a laptop (thoufik.space is 8, islamalsoultan.com 30).
+
+Left for phase 5: the share cards and favicon are still orange, and the case
+pages, 404 page and print need their own pass.
 
 ## Still assumed
 

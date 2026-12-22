@@ -61,11 +61,11 @@ function CaseSection({ index, title, children, wide, id }: { index: string; titl
   return (
     <section id={id} aria-labelledby={`s-${index}`} className="grid scroll-mt-16 gap-x-8 gap-y-6 border-t border-border py-12 lg:grid-cols-12 lg:py-16">
       <div className={wide ? 'lg:col-span-12' : 'lg:sticky lg:top-24 lg:col-span-4 lg:self-start'}>
-        <h2 id={`s-${index}`} className="m-0 text-section" data-split>
+        <h2 id={`s-${index}`} className="m-0 text-section">
           {title}
         </h2>
       </div>
-      <div className={wide ? 'min-w-0 lg:col-span-12' : 'min-w-0 lg:col-span-8'} data-reveal>
+      <div className={wide ? 'min-w-0 lg:col-span-12' : 'min-w-0 lg:col-span-8'}>
         {children}
       </div>
     </section>

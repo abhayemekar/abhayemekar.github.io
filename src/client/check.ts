@@ -26,6 +26,7 @@ export function initCheck(root: HTMLElement) {
     for (const button of card.querySelectorAll<HTMLButtonElement>('[data-say]')) {
       button.addEventListener('click', () => {
         const called = button.dataset.say === card.dataset.real
+        document.dispatchEvent(new CustomEvent('visit', { detail: `claim:${i}` }))
         if (called) right++
         const verdict = verdicts[i]
         if (verdict) verdict.textContent = called ? 'You called it.' : (plain[i] ?? '')

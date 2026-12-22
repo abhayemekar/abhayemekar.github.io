@@ -41,19 +41,8 @@ html:not([data-motion='on'])::view-transition-new(root) {
  * only below the fold; the same script takes it off, so nothing stays hidden.
  * While it sets up, transitions are off, so nothing animates out first.
  */
-[data-reveals-setup] :is([data-reveal], [data-split], [data-wipe] > :first-child, svg[data-draw] *) {
+[data-reveals-setup] :is([data-wipe] > :first-child, svg[data-draw] *) {
   transition: none !important;
-}
-
-:is([data-reveal], [data-split]) {
-  transition:
-    opacity 700ms var(--ease-entrance),
-    translate 900ms var(--ease-entrance);
-}
-
-:is([data-reveal], [data-split]).is-pending {
-  opacity: 0;
-  translate: 0 2rem;
 }
 
 [data-wipe] > :first-child {

@@ -133,6 +133,21 @@ const load = async (item) => {
   return item.pixel ? doubled(source(item.from)) : source(item.from)
 }
 
+/**
+ * The About photo. docs/media-src holds only the crop, already stripped of its
+ * metadata; the original stays outside the repo. sharp writes no metadata either.
+ */
+if (!only || only === 'about') {
+  const dir = join(out, 'about')
+  mkdirSync(dir, { recursive: true })
+  for (const width of [370, 740]) {
+    const image = () => sharp(join(root, 'docs/media-src/portrait.jpg')).resize({ width })
+    await image().avif({ quality: 55, effort: 6 }).toFile(join(dir, `portrait-${width}.avif`))
+    await image().webp({ quality: 78, effort: 6 }).toFile(join(dir, `portrait-${width}.webp`))
+    console.log(`about portrait ${width}: avif ${kb(join(dir, `portrait-${width}.avif`))}`)
+  }
+}
+
 for (const poster of pick(posters)) {
   const dir = join(out, poster.slug)
   mkdirSync(dir, { recursive: true })

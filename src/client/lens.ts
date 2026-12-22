@@ -125,17 +125,26 @@ function initTile(tile: HTMLElement) {
   const move = circle(frame)
   const is = (state: string) => frame.dataset.lens === state
 
+  // For the footer's "Your visit". Opening it counts, and so does lingering with
+  // the lens; the mouse merely passing over doesn't.
+  const looked = () => document.dispatchEvent(new CustomEvent('visit', { detail: `project:${tile.id}` }))
+  let linger = 0
+
   // Mouse and pen only: a finger on the screenshot is scrolling or tapping its link.
   const follow = (event: PointerEvent) => {
     if (event.pointerType === 'touch' || is('open')) return
     const box = frame.getBoundingClientRect()
     const at = { x: event.clientX - box.left, y: event.clientY - box.top }
-    if (!is('live')) move({ ...at, r: 0 }, true)
+    if (!is('live')) {
+      move({ ...at, r: 0 }, true)
+      linger = window.setTimeout(looked, 600)
+    }
     frame.dataset.lens = 'live'
     move({ ...at, r: Math.min(130, box.width * 0.24) })
   }
   frame.addEventListener('pointermove', follow)
   frame.addEventListener('pointerleave', () => {
+    clearTimeout(linger)
     if (!is('live')) return
     frame.dataset.lens = 'ready'
     move({ r: 0 })
@@ -145,6 +154,7 @@ function initTile(tile: HTMLElement) {
     const open = !is('open')
     frame.dataset.lens = open ? 'open' : 'ready'
     setInside(inside, toggle, open)
+    if (open) looked()
     if (open) move({ x: frame.clientWidth / 2, y: frame.clientHeight / 2, r: 0 }, true)
     move({ r: open ? whole(frame) : 0 })
   })

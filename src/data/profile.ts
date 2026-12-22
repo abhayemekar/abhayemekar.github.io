@@ -90,6 +90,21 @@ export const proof: { sentence: (string | { text: string; href: string })[]; sou
     'npm’s own count, 21 November to 20 December 2026. Scores: one run on six synthetic resumes, 30 October 2026.',
 }
 
+/** The footer, on every page. */
+export const footer = {
+  heading: 'Open to AI engineering roles and interesting problems.',
+  invite: 'The fastest way to reach me is email. I read everything and reply to anything specific.',
+  /**
+   * True only while the site has no analytics, forms, comments, embeds or
+   * third-party fonts. Adding any of those means rewriting this and looking at
+   * consent again (docs/V5-CHECKLIST.md).
+   */
+  privacy:
+    'No cookies, no analytics, no forms. If you switch the theme, your browser remembers it. GitHub hosts this site and logs visitor IP addresses for security.',
+  credits: 'Set in Anek Latin by Ek Type. The words and images are mine; the code is open source under the MIT License.',
+  repo: 'https://github.com/abhayemekar/abhayemekar.github.io',
+}
+
 /** Home page metadata. Option B's keyword wording lives here (Gate 2). */
 export const homeSeo = {
   title: 'Abhay Yemekar — AI engineer building agents, RAG and backends',
@@ -104,7 +119,7 @@ export const personJsonLd = {
   '@type': 'Person',
   name: profile.name,
   url: `${SITE_URL}/`,
-  image: `${SITE_URL}/og/home.png`,
+  image: `${SITE_URL}/media/about/portrait-740.webp`,
   jobTitle: profile.jobTitle,
   email: `mailto:${EMAIL}`,
   worksFor: { '@type': 'Organization', name: profile.company },

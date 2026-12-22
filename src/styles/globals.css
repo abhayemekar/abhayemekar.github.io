@@ -6,6 +6,7 @@
 @import './tiles.css';
 @import './check.css';
 @import './stack.css';
+@import './footer.css';
 
 /*
  * v5 tokens: "Monsoon" (docs/V5-PLAN.md). Mint ground for the header and hero,
@@ -253,14 +254,14 @@
   .u-link {
     text-decoration-line: underline;
     text-decoration-color: var(--color-mark);
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: 2px;
     text-underline-offset: 0.22em;
     transition: text-decoration-thickness var(--duration-fast) var(--ease-hover);
   }
 
   .u-link:hover,
   .u-link:focus-visible {
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 3px;
   }
 
   /* Standalone link or button: a 44px tap target. */

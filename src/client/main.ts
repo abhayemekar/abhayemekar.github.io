@@ -3,11 +3,12 @@
  * prerender, so this only adds behaviour, and the site works fully without it:
  * - the theme toggle and the nav's current section
  * - the lens on the hero and the project tiles, a separate chunk loaded after first paint
- * - "Check me" and the skills stack, one small chunk each
+ * - "Check me", the skills stack and the footer, one small chunk each
  * - the CandidLens explainer and the case-page films, separate chunks, where
  *   the page has them
- * - the motion layer (src/client/motion), loaded after first paint when
- *   <html data-motion="on">, which follows the OS reduced-motion setting
+ * - the motion layer (src/client/motion) on the case-study pages, loaded after
+ *   first paint when <html data-motion="on">, which follows the OS
+ *   reduced-motion setting
  */
 import '../styles/globals.css'
 import { initActiveSection } from './active-section'
@@ -32,9 +33,10 @@ if (films.length) void import('./films').then(({ initFilms }) => initFilms(films
 
 const root = document.documentElement
 
+const animated = document.querySelector('[data-wipe], svg[data-diagram]') !== null
 let layer: Promise<typeof import('./motion/boot')> | undefined
 const syncMotion = () => {
-  if (root.dataset.motion === 'on') void (layer ??= import('./motion/boot')).then((motion) => motion.start())
+  if (animated && root.dataset.motion === 'on') void (layer ??= import('./motion/boot')).then((motion) => motion.start())
   else void layer?.then((motion) => motion.stop())
 }
 
@@ -67,5 +69,8 @@ if (check) {
 
 const skills = document.querySelector<HTMLElement>('[data-skills]')
 if (skills) afterFirstPaint(() => void import('./skills').then(({ initSkills }) => initSkills(skills)))
+
+const footer = document.querySelector<HTMLElement>('[data-footer]')
+if (footer) afterFirstPaint(() => void import('./footer').then(({ initFooter }) => initFooter(footer)))
 
 if (document.querySelector('[data-lens-toggle]')) afterFirstPaint(() => void import('./lens').then(({ initLenses }) => initLenses()))
