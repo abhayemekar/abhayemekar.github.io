@@ -32,7 +32,9 @@ const ASPECT = 10 / 16
  * nearest-neighbour first, so the smooth resize that follows keeps the glyphs crisp.
  * frames: several images joined into one animation, each shown for `delay` ms.
  */
-const PYTURBO_SCREENS = ['pyturbo/docs/images/desktop.png', 'pyturbo/docs/images/menu-run.png', 'pyturbo/docs/images/manual-debugger.png', 'pyturbo/docs/images/colors.png']
+// The debugger frame is a capture of the live app (2026-12-22): the repo's own
+// manual-debugger.png still shows the look from before December.
+const PYTURBO_SCREENS = ['pyturbo/docs/images/desktop.png', 'pyturbo/docs/images/menu-run.png', './docs/media-src/pyturbo-debugger.png', 'pyturbo/docs/images/colors.png']
 
 const posters = [
   // The Run menu open over the blue desktop: Trace into, Step over and the rest.
@@ -80,7 +82,7 @@ const previews = [
   { slug: 'ydirect', from: 'ydirect/assets/demo/ydirect-product-tour.webm', to: 'tour.webm' },
   // SearchScribe's workspace walkthrough (6 frames: article, SEO, HTML, sources, versions).
   { slug: 'searchscribe', from: 'SearchScribe_AI_Studio/screenshots/studio-workflow.gif', to: 'preview.webp', animated: true },
-  // Four screens of the current build from PyTurbo's docs, 1.6 s each.
+  // Four screens of the current build, 1.6 s each.
   { slug: 'pyturbo', frames: PYTURBO_SCREENS, delay: 1600, pixel: true, to: 'preview.webp', animated: true },
 ]
 
@@ -110,7 +112,7 @@ const stills = [
   // A completed run over TCS filings on the live site, captured 2026-10-21.
   { slug: 'forecastgpt', name: 'report', from: './docs/media-src/forecastgpt-report.png', crop: { left: 180, top: 46, width: 1080, height: 675 } },
   // The Chrome Web Store screenshot for visual masking.
-  { slug: 'ydirect', name: 'masking', from: 'ydirect/assets/screenshots/05-visual-masking-1280x800.png' },
+  { slug: 'ydirect', name: 'masking', from: 'ydirect/assets/screenshots/04-masking-1280x800.png' },
 ]
 
 const kb = (file) => `${(statSync(file).size / 1024).toFixed(1)} KiB`

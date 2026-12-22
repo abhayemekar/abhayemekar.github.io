@@ -307,7 +307,7 @@ export const caseStudies: CaseStudy[] = [
     explainer: true,
     glance: {
       role: 'Solo',
-      status: 'v1.5.0 · released 18 Nov 2026',
+      status: 'v1.5.2 · released 14 Dec 2026',
       license: 'MIT, open source',
       stack: ['TypeScript', 'Next.js 16', 'Hono', 'Postgres + pgvector', 'Drizzle', 'Turborepo'],
     },
@@ -377,7 +377,7 @@ export const caseStudies: CaseStudy[] = [
     },
     outcome: {
       facts: [
-        'v1.5.0 released 18 November 2026, renamed from HireLens.',
+        'v1.5.2 released 14 December 2026. The project was renamed from HireLens in v1.5.0 (18 November).',
         'Ships as the candidlens CLI on npm (the old hirelens package forwards to it) and as candidlens-web and candidlens-api images on GHCR.',
         'Self-hosts with one docker compose command.',
       ],
@@ -397,7 +397,7 @@ export const caseStudies: CaseStudy[] = [
     // From the README roadmap, plus the CI gap found while writing this case study.
     next: 'Run the seeded benchmark in CI against a real model, so accuracy and name-swap bias are measured on every change rather than only unit-tested. Then the roadmap items for teams: SSO and SAML, finer-grained roles, and i18n.',
     og: { title: 'CandidLens', subtitle: 'Every score cites the exact evidence it came from.' },
-    structured: { type: 'SoftwareSourceCode', languages: ['TypeScript'], version: '1.5.0' },
+    structured: { type: 'SoftwareSourceCode', languages: ['TypeScript'], version: '1.5.2' },
   },
   {
     slug: 'searchscribe',
@@ -578,13 +578,13 @@ export const caseStudies: CaseStudy[] = [
     slug: 'ydirect',
     name: 'yDirect',
     tagline: 'Save once, reuse in seconds: a snippet and prompt manager in Chrome’s side panel.',
-    period: 'Shipped · v1.3.3',
+    period: 'Shipped · v1.3.5',
     summary:
       'A published Chrome extension for reusable snippets and prompts. Copying stays on the device; anything that touches the cloud is authorised by the server, not the UI.',
     pattern: 'The server is the authorisation boundary',
     glance: {
       role: 'Solo',
-      status: 'v1.3.3 · 8 Sep 2026 · Chrome Web Store',
+      status: 'v1.3.5 · 1 Nov 2026 · Chrome Web Store',
       license: 'Source private · docs CC BY 4.0',
       stack: ['Chrome MV3', 'JavaScript', 'Firebase Auth', 'Firestore', 'Cloud Functions', 'Node 22'],
     },
@@ -609,7 +609,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         claim: 'Every permission has to earn its place.',
-        detail: 'Eight Chrome permissions plus one backend origin, each with a published reason.',
+        detail: 'Eight Chrome permissions, each with a published reason, and no host permission: v1.3.5 removed the last one, for yDirect’s own backend.',
         cites: [yd('docs/PRIVACY-AND-PERMISSIONS.md')],
       },
       {
@@ -648,7 +648,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     outcome: {
       facts: [
-        'Published on the Chrome Web Store; four releases from 1.3.0 to 1.3.3 (8 September 2026).',
+        'Published on the Chrome Web Store; the latest release is v1.3.5 (1 November 2026).',
         'Free, with no paid features.',
         'The source is private; the public repository carries the product docs, privacy explainer and changelog.',
       ],
@@ -660,7 +660,7 @@ export const caseStudies: CaseStudy[] = [
       type: 'SoftwareApplication',
       category: 'BrowserApplication',
       operatingSystem: 'Chrome',
-      version: '1.3.3',
+      version: '1.3.5',
       installUrl: 'https://chromewebstore.google.com/detail/ehkahipeoahnbfbahlkedgdcjefejihg',
     },
   },
@@ -685,7 +685,7 @@ export const caseStudies: CaseStudy[] = [
       { label: 'Manual', href: `${PYTURBO_REPO}/blob/main/docs/manual/README.md` },
     ],
     problem:
-      'Popular online Python playgrounds share one look, and none of them has a Turbo-style debugger. PyTurbo recreates the Borland Turbo C++ 3.0 desktop for Python, debugger included, and runs everything in the visitor’s browser: no install, no server, no account.',
+      'Online Python compilers like Programiz and OnlineGDB look nothing like the Turbo C++ desktop, and neither offers its style of debugger. PyTurbo brings a Turbo C++ 3.0-style desktop to Python, debugger included, and runs everything in the visitor’s browser: no install, no server, no account.',
     constraints: [
       {
         claim: 'Free to run, for any number of users.',
@@ -693,10 +693,10 @@ export const caseStudies: CaseStudy[] = [
         cites: [pt('docs/project-plan.md')],
       },
       {
-        claim: 'The look must be exact, not “inspired by”.',
+        claim: 'A real text-mode screen, at a fixed size.',
         detail:
-          'An 80×25 grid of 9×16 VGA cells on a 720×400 canvas, with Borland’s colours, menus and F-keys. Fidelity is checked against the original screen by screen, and isn’t certified yet.',
-        cites: [pt('docs/fidelity-status.md')],
+          'The default is exactly 80×25 cells of 9×16 pixels, on a 720×400 canvas. The first plan asked for an exact copy of Turbo C++ 3.0. Since December 2026 the standard is PyTurbo’s own retro desktop, with its own colours, command bar and title strip.',
+        cites: [pt('docs/decisions.md'), pt('docs/fidelity-status.md')],
       },
       {
         claim: 'Programs must not reach your saved work.',
@@ -731,9 +731,9 @@ export const caseStudies: CaseStudy[] = [
         title: 'Trust no runtime byte.',
         chose:
           'The editor fetches only the URLs in a pinned SHA-256 manifest for Pyodide 314.0.7, and checks the bytes on every download and every cache hit.',
-        over: 'Letting the runtime fetch and cache its own files, in storage that Python can write to.',
-        gain: 'A program can’t plant code in the cache that the next run loads.',
-        cites: [pt('docs/runtime-boundary.md')],
+        over: 'The first plan, where the Python worker downloaded Pyodide from a CDN itself and a service worker cached it.',
+        gain: 'Python can’t write to the editor’s cache, so a program can’t swap the files the next run loads.',
+        cites: [pt('docs/runtime-boundary.md'), pt('docs/project-plan.md')],
       },
     ],
     outcome: {
@@ -744,8 +744,8 @@ export const caseStudies: CaseStudy[] = [
         'MIT for the code; the VGA font keeps its CC BY-SA 4.0 licence.',
       ],
     },
-    // From the README's open items: fidelity, devices and keyboards, then a release.
-    next: 'Finish the screen-by-screen comparison with the original IDE, test real Safari, iOS and Android devices and physical keyboards, and cut v1.',
+    // From "Work needed to close Phase 0" and the launch row of implementation-status.md.
+    next: 'Finish the keyboard-shortcut checks in Firefox and Safari, test on real iOS and Android devices, then work through the release gates for v1.',
     og: { title: 'PyTurbo', subtitle: 'Code Python like it’s 1992, in your browser.' },
     structured: { type: 'SoftwareSourceCode', languages: ['TypeScript'] },
   },
