@@ -41,19 +41,67 @@ export const profile = {
   },
 } as const
 
+/** The role as it breaks across the hero's two lines. */
+const ROLE_LINES = ['Full-stack', 'AI Engineer'] as const
+
 /**
- * Hero copy (v4, docs/V4-PLAN.md): the role is the heading, and the Gate 2
- * headline (docs/STRATEGY.md §2, option A) becomes the line under it.
- * `evidence` is the clause inside the headline that carries the evidence mark.
+ * Hero copy (v5, docs/V5-PLAN.md): the role is the heading, then the headline,
+ * then where he works. `inside` is what the lens shows: the tools behind the
+ * words, all of them in the case studies, and how CandidLens checks a score.
  */
 export const hero = {
-  role: 'Full-stack AI Engineer',
+  role: ROLE_LINES.join(' '),
+  roleLines: ROLE_LINES,
   headline: 'I build AI systems that show their work.',
-  evidence: 'show their work',
   lede: 'Agents, RAG pipelines, and the backends that ship them.',
+  now: `${profile.jobTitle} at ${profile.company} in ${profile.city}. Before that, Tata Elxsi, including work for Mahindra & Mahindra.`,
   primaryCta: { label: 'View projects', href: '#work' },
   secondaryCta: { label: 'Email me', href: `mailto:${EMAIL}` },
-} as const
+  inside: {
+    chips: [
+      { text: 'React, Next.js' },
+      { text: 'FastAPI' },
+      { text: 'Postgres, pgvector' },
+      { text: 'Docker, CI' },
+      { text: 'Model proposes', kind: 'llm' },
+      { text: 'Code checks' },
+      { text: 'Quote found' },
+      { text: 'Then it counts' },
+    ] as { text: string; kind?: 'llm' }[],
+    note: 'Inside this page: plain HTML and CSS, a few kB of script, no framework in your browser and no tracking.',
+  },
+}
+
+/**
+ * The sentence under the hero. Measured numbers only, each linked to its
+ * source. Read on 2026-12-22: update the figure, the link and the dates together.
+ */
+export const proof: { sentence: (string | { text: string; href: string })[]; source: string } = {
+  sentence: [
+    'Five projects you can try right now. CandidLens was downloaded ',
+    { text: '375 times on npm', href: 'https://api.npmjs.org/downloads/point/2026-11-21:2026-12-20/candidlens' },
+    ' in a month, and its scores matched the expected call ',
+    { text: '29 times out of 30', href: '/work/candidlens/#evaluation' },
+    '.',
+  ],
+  source:
+    'npm’s own count, 21 November to 20 December 2026. Scores: one run on six synthetic resumes, 30 October 2026.',
+}
+
+/** The footer, on every page. */
+export const footer = {
+  heading: 'Open to AI engineering roles and interesting problems.',
+  invite: 'The fastest way to reach me is email. I read everything and reply to anything specific.',
+  /**
+   * True only while the site has no analytics, forms, comments, embeds or
+   * third-party fonts. Adding any of those means rewriting this and looking at
+   * consent again (docs/V5-CHECKLIST.md).
+   */
+  privacy:
+    'No cookies, no analytics, no forms. If you switch the theme, your browser remembers it. GitHub hosts this site and logs visitor IP addresses for security.',
+  credits: 'Set in Anek Latin by Ek Type. The words and images are mine; the code is open source under the MIT License.',
+  repo: 'https://github.com/abhayemekar/abhayemekar.github.io',
+}
 
 /** Home page metadata. Option B's keyword wording lives here (Gate 2). */
 export const homeSeo = {
@@ -69,7 +117,7 @@ export const personJsonLd = {
   '@type': 'Person',
   name: profile.name,
   url: `${SITE_URL}/`,
-  image: `${SITE_URL}/og/home.png`,
+  image: `${SITE_URL}/media/about/portrait-740.webp`,
   jobTitle: profile.jobTitle,
   email: `mailto:${EMAIL}`,
   worksFor: { '@type': 'Organization', name: profile.company },

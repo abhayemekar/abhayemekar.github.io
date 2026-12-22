@@ -71,21 +71,6 @@ const posters = [
   },
 ]
 
-/** Moving previews, played on hover only and never preloaded. */
-const previews = [
-  // Animated WebP from the CandidLens demo GIF (16 frames).
-  { slug: 'candidlens', from: 'candidlens/docs/demo.gif', to: 'preview.webp', animated: true },
-  // A scroll through the live ForecastGPT site, hero to sample report: 46 CDP
-  // frames joined by sharp on 2026-10-16 (docs/media-src), served as-is.
-  { slug: 'forecastgpt', from: './docs/media-src/forecastgpt-scroll.webp', to: 'preview.webp' },
-  // yDirect's own product tour, served as-is (CC BY 4.0, Abhay's).
-  { slug: 'ydirect', from: 'ydirect/assets/demo/ydirect-product-tour.webm', to: 'tour.webm' },
-  // SearchScribe's workspace walkthrough (6 frames: article, SEO, HTML, sources, versions).
-  { slug: 'searchscribe', from: 'SearchScribe_AI_Studio/screenshots/studio-workflow.gif', to: 'preview.webp', animated: true },
-  // Four screens of the current build, 1.6 s each.
-  { slug: 'pyturbo', frames: PYTURBO_SCREENS, delay: 1600, pixel: true, to: 'preview.webp', animated: true },
-]
-
 /**
  * Case-page films: a larger moving version for each case study's "In the
  * product" section, plus a still frame (`page`) shown until the motion layer
@@ -148,6 +133,21 @@ const load = async (item) => {
   return item.pixel ? doubled(source(item.from)) : source(item.from)
 }
 
+/**
+ * The About photo. docs/media-src holds only the crop, already stripped of its
+ * metadata; the original stays outside the repo. sharp writes no metadata either.
+ */
+if (!only || only === 'about') {
+  const dir = join(out, 'about')
+  mkdirSync(dir, { recursive: true })
+  for (const width of [370, 740]) {
+    const image = () => sharp(join(root, 'docs/media-src/portrait.jpg')).resize({ width })
+    await image().avif({ quality: 55, effort: 6 }).toFile(join(dir, `portrait-${width}.avif`))
+    await image().webp({ quality: 78, effort: 6 }).toFile(join(dir, `portrait-${width}.webp`))
+    console.log(`about portrait ${width}: avif ${kb(join(dir, `portrait-${width}.avif`))}`)
+  }
+}
+
 for (const poster of pick(posters)) {
   const dir = join(out, poster.slug)
   mkdirSync(dir, { recursive: true })
@@ -165,23 +165,6 @@ for (const poster of pick(posters)) {
     await base().webp({ quality: 74, effort: 6 }).toFile(webp)
     console.log(`${poster.slug} ${width}: avif ${kb(avif)}, webp ${kb(webp)}`)
   }
-}
-
-for (const preview of pick(previews)) {
-  const dir = join(out, preview.slug)
-  mkdirSync(dir, { recursive: true })
-  const input = await load(preview)
-  const target = join(dir, preview.to)
-
-  if (preview.animated) {
-    await sharp(input, { animated: true })
-      .resize({ width: 640 })
-      .webp({ quality: 62, effort: 6, loop: 0 })
-      .toFile(target)
-  } else {
-    copyFileSync(input, target)
-  }
-  console.log(`${preview.slug} ${preview.to}: ${kb(target)}`)
 }
 
 for (const film of pick(films)) {

@@ -1,56 +1,84 @@
 # Contrast
 
-Measured on 2026-10-27 in headless Chrome from the built site (`npm run preview`),
-for the v4 tokens (palette A, "paper and signal orange"). Each value was read
-from the computed custom properties, not from the CSS source, using WCAG 2.x
-relative luminance. The harness is `v4contrast.mjs` in
-`C:\Playground\claude-work\portfolio\harness`.
+Every text and background pair in use on the v5 site, measured on 2026-12-22 from
+computed styles in Chrome, on all six pages and the 404, with every tile, claim and
+tool opened. WCAG AA asks for 4.5:1 for text this size.
 
-The orange evidence wash is translucent (18% in light, 22% in dark), so it is
-composited over the surface beneath it (`bg` or `bg-elev`) before the text on it
-is measured.
+**Lowest:** 5.04:1 in light, 5.52:1 in dark. Nothing fails.
 
-Light is the default theme. Dark is the same palette behind the toggle.
+## Light theme
 
-Text needs **4.5:1** (WCAG AA; 14px metadata gets no large-text exemption).
-Non-text marks need **3:1**. Re-run after changing any token in
-`src/styles/globals.css`.
-
-| Pair | Light | Dark | Use |
+| Ground | Text | Ratio | Smallest text |
 |---|---|---|---|
-| fg on bg | 17.28 | 16.46 | body text, headings |
-| fg on bg-elev | 18.34 | 15.17 | text in cards |
-| fg on wash | 14.38 | 11.60 | the evidence clause, the chosen criterion |
-| fg on wash over bg-elev | 15.15 | 10.51 | evidence in a card |
-| fg-muted on bg | 8.52 | 8.98 | secondary text, ledes |
-| fg-muted on bg-elev | 9.05 | 8.28 | |
-| fg-muted on wash | 7.10 | 6.33 | quotes in the explainer, highlighted diagram nodes |
-| fg-muted on wash over bg-elev | 7.47 | 5.73 | |
-| fg-subtle on bg | 5.68 | 6.21 | 14px metadata, labels |
-| fg-subtle on bg-elev | 6.03 | **5.73** | metadata in cards; lowest dark pair in use |
-| accent on bg | **5.34** | 8.08 | trust patterns, metric values; lowest pair in use |
-| accent on bg-elev | 5.67 | 7.45 | |
-| bg on fg | 17.28 | 16.46 | primary button (ink pill) |
-| bg on accent | 5.34 | 8.08 | primary button on hover |
-| mark on bg *(non-text)* | 3.29 | 7.26 | underlines, active nav, trust path, progress line |
-| mark on bg-elev *(non-text)* | 3.50 | 6.69 | link underlines in cards |
-| ring on bg *(non-text)* | 5.34 | 8.08 | focus outline |
+| Paper `#ffffff` | `#06302a` | 14.34 | 15px |
+| Paper `#ffffff` | `#3b5c55` | 7.37 | 13px |
+| Paper `#ffffff` | `#b5124f` | 6.64 | 18px |
+| Paper `#ffffff` | `#4c6a63` | 5.92 | 12.4px |
+| Tint (quiet sections, decisions, a tile, a layer) `#e2f5e8` | `#06302a` | 12.61 | 15px |
+| Tint (quiet sections, decisions, a tile, a layer) `#e2f5e8` | `#3b5c55` | 6.48 | 15px |
+| Tint (quiet sections, decisions, a tile, a layer) `#e2f5e8` | `#b5124f` | 5.83 | 18px |
+| Tint (quiet sections, decisions, a tile, a layer) `#e2f5e8` | `#4c6a63` | 5.20 | 12.4px |
+| Mint (header, hero, footer, yDirect, Shipping) `#97e0b2` | `#06302a` | 9.30 | 15px |
+| Mint (header, hero, footer, yDirect, Shipping) `#97e0b2` | `#2c4d46` | 6.03 | 15px |
+| Pink (evidence wash, SearchScribe, Frontend) `#ffc6da` | `#06302a` | 9.80 | 13px |
+| Pink (evidence wash, SearchScribe, Frontend) `#ffc6da` | `#3b5c55` | 5.04 | 12.4px |
+| Leaf (Backend) `#5fc48b` | `#06302a` | 6.66 | 22px |
+| Kokum (PyTurbo, AI and agents) `#b5124f` | `#ffffff` | 6.64 | 15px |
+| Kokum (PyTurbo, AI and agents) `#b5124f` | `#ffe3ec` | 5.52 | 15px |
+| Deep green (Check me, CandidLens, Data, inside the lens, filled buttons) `#06302a` | `#ffffff` | 14.34 | 18px |
+| Deep green (Check me, CandidLens, Data, inside the lens, filled buttons) `#06302a` | `#dcf7e5` | 12.62 | 15px |
+| Deep green (Check me, CandidLens, Data, inside the lens, filled buttons) `#06302a` | `#97e0b2` | 9.30 | 22px |
+| Deep green (Check me, CandidLens, Data, inside the lens, filled buttons) `#06302a` | `#a8ccbc` | 8.22 | 15px |
+| Lens pink (a trust step in a tile) `#ff9cc2` | `#06302a` | 7.37 | 15px |
+| Pale mint (a filled button inside the lens) `#dcf7e5` | `#06302a` | 12.62 | 18px |
 
-**Not allowed** (and not used anywhere):
-- **`fg-subtle` on the evidence wash.** 4.73 in light, but **4.38 in dark**
-  (3.96 over `bg-elev`), which fails AA. Washed elements use `fg` or `fg-muted`,
-  and the Diagram component enforces this for highlighted nodes.
-- **`accent` on the evidence wash.** **4.45 in light** (4.69 over `bg-elev`),
-  which fails AA. Orange text never sits on the wash.
-- **`bg-2`** is defined but unused (`fg-subtle` on it is 5.25, `accent` 4.94 in
-  light). Re-measure before using it for text.
+## Dark theme
 
-`border-strong` (1.86:1 light, 1.98:1 dark) is decorative: card edges, the pill
-outlines and the arrow rings. Every control that uses it is also identified by
-its text or icon, and its focus ring is `ring`.
+| Ground | Text | Ratio | Smallest text |
+|---|---|---|---|
+| Page `#05211d` | `#dcf7e5` | 14.88 | 15px |
+| Page `#05211d` | `#a8ccbc` | 9.69 | 13px |
+| Page `#05211d` | `#ff9cc2` | 8.69 | 18px |
+| Page `#05211d` | `#8db3a3` | 7.34 | 12.4px |
+| Quiet sections, decisions `#082a25` | `#dcf7e5` | 13.51 | 18px |
+| Quiet sections, decisions `#082a25` | `#a8ccbc` | 8.79 | 15px |
+| Quiet sections, decisions `#082a25` | `#ff9cc2` | 7.88 | 18px |
+| Quiet sections, decisions `#082a25` | `#8db3a3` | 6.66 | 12.4px |
+| CandidLens, Data `#0b332c` | `#dcf7e5` | 12.12 | 15px |
+| CandidLens, Data `#0b332c` | `#a8ccbc` | 7.89 | 15px |
+| Header, hero, footer, Check me, ForecastGPT, ML `#0f4239` | `#dcf7e5` | 9.94 | 15px |
+| Header, hero, footer, Check me, ForecastGPT, ML `#0f4239` | `#a8ccbc` | 6.47 | 15px |
+| Wine (evidence wash, SearchScribe, Frontend) `#5b2a41` | `#dcf7e5` | 9.98 | 13px |
+| Wine (evidence wash, SearchScribe, Frontend) `#5b2a41` | `#ffe9f1` | 9.81 | 15px |
+| Wine (evidence wash, SearchScribe, Frontend) `#5b2a41` | `#ecc6d5` | 7.34 | 15px |
+| Wine (evidence wash, SearchScribe, Frontend) `#5b2a41` | `#a8ccbc` | 6.49 | 12.4px |
+| Leaf (Backend) `#1a6245` | `#dcf7e5` | 6.42 | 22px |
+| Kokum (PyTurbo, AI and agents, a trust step) `#b5124f` | `#ffffff` | 6.64 | 15px |
+| Kokum (PyTurbo, AI and agents, a trust step) `#b5124f` | `#ffe3ec` | 5.52 | 15px |
+| Mint (yDirect, Shipping, inside the lens) `#97e0b2` | `#06302a` | 9.30 | 15px |
+| Mint (yDirect, Shipping, inside the lens) `#97e0b2` | `#2c4d46` | 6.03 | 15px |
+| Pale mint (filled buttons) `#dcf7e5` | `#05211d` | 14.88 | 18px |
+| Deep green (a filled button inside the lens) `#06302a` | `#97e0b2` | 9.30 | 18px |
 
-**axe-core 4.14.0** (wcag2a/2aa/21a/21aa/22aa/best-practice):
-- **Result:** 0 violations on all six pages (`/`, the four case studies,
-  `404.html`) in both themes at 360 and 1280px, with the motion layer running.
-- **No JS:** no text hidden on `/` or a case page at 1280 or 390, and the theme
-  toggle and film buttons stay hidden.
+## Lines and marks
+
+Non-text marks need 3:1.
+
+| Mark | Ground | Ratio |
+|---|---|---|
+| Link underline, light `#cc1c5e` | paper `#ffffff` | 5.39 |
+| Link underline, light `#cc1c5e` | mint `#97e0b2` | 3.50 |
+| Link underline, light `#cc1c5e` | tint `#e2f5e8` | 4.74 |
+| Link underline on the pink and mint tiles `#b5124f` | pink `#ffc6da` | 4.53 |
+| Link underline on the pink and mint tiles `#b5124f` | mint `#97e0b2` | 4.30 |
+| Link underline, dark `#ff9cc2` | page `#05211d` | 8.69 |
+| Lens lines, light `#ff9cc2` | deep green `#06302a` | 7.37 |
+| Lens lines, dark `#b5124f` | mint `#97e0b2` | 4.30 |
+
+## Measuring it again
+
+Run `v5contrast.mjs` (in the owner's harness folder, outside this repo) against
+`npm run preview` after any colour change. It reads one pair wrongly: the outlined
+button while the hero's inside is open. The script sees the hero's ground behind it,
+but the open layer sits between them. The real pairs are `#dcf7e5` on `#06302a`,
+12.62:1, in light, and `#06302a` on `#97e0b2`, 9.30:1, in dark.

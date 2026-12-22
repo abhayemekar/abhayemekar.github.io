@@ -1,50 +1,67 @@
 @import 'tailwindcss';
 @import './fonts.css';
 @import './motion.css';
+@import './lens.css';
+@import './tones.css';
+@import './tiles.css';
+@import './check.css';
+@import './stack.css';
+@import './footer.css';
+@import './print.css';
 
 /*
- * v4 tokens: warm paper, warm ink and one signal orange (docs/V4-PLAN.md,
- * palette A). The orange keeps amber's old job: it marks evidence and lights
- * up on interaction, and nothing else.
+ * v5 tokens: "Monsoon" (docs/V5-PLAN.md). Mint ground for the header and hero,
+ * deep green ink, kokum for text accents and marks, pink for the evidence wash.
  *
- * Light is the designed default. The dark version sits behind the toggle
- * (data-theme="dark") and applies only when the visitor picks it.
+ * - field: the coloured ground. Text on it is fg or fg-muted, never fg-subtle.
+ * - inside / on-inside / line / on-line: what the lens shows (src/styles/lens.css).
+ * - Coloured grounds redefine the text tokens for themselves (tones.css, check.css).
+ *
+ * Light is the default. The dark version sits behind the toggle
+ * (data-theme="dark"); there the lens inverts, so inside is the light mint.
  *
  * Every text pair clears WCAG AA (4.5:1) in both themes, and non-text marks
- * clear 3:1. Measured values are in docs/CONTRAST.md. Re-measure computed
- * styles after any change. On the evidence wash use fg or fg-muted only.
+ * clear 3:1. Re-measure computed styles after any change.
  */
 :root {
-  --color-bg: #faf8f3;
-  --color-bg-elev: #ffffff;
-  --color-bg-2: #f2efe7;
-  --color-fg: #171412;
-  --color-fg-muted: #4d4842;
-  --color-fg-subtle: #68625a;
-  --color-border: rgb(23 20 18 / 0.12);
-  --color-border-strong: rgb(23 20 18 / 0.28);
-  --color-accent: #b4410c;
-  --color-mark: #e85d14;
-  --color-wash: rgb(255 106 31 / 0.18);
-  --color-glow: rgb(232 93 20 / 0.2);
-  --color-ring: #b4410c;
+  --color-bg: #ffffff;
+  --color-bg-elev: #eff9f2;
+  --color-bg-2: #e2f5e8;
+  --color-field: #97e0b2;
+  --color-fg: #06302a;
+  --color-fg-muted: #3b5c55;
+  --color-fg-subtle: #4c6a63;
+  --color-border: rgb(6 48 42 / 0.16);
+  --color-border-strong: rgb(6 48 42 / 0.4);
+  --color-accent: #b5124f;
+  --color-mark: #cc1c5e;
+  --color-wash: #ffc6da;
+  --color-ring: #06302a;
+  --color-inside: #06302a;
+  --color-on-inside: #dcf7e5;
+  --color-line: #ff9cc2;
+  --color-on-line: #06302a;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #121110;
-  --color-bg-elev: #1b1a18;
-  --color-bg-2: #171614;
-  --color-fg: #f3efe8;
-  --color-fg-muted: #b9b2a8;
-  --color-fg-subtle: #9a938a;
-  --color-border: rgb(255 255 255 / 0.1);
-  --color-border-strong: rgb(255 255 255 / 0.22);
-  --color-accent: #ff8a4c;
-  --color-mark: #ff7a33;
-  --color-wash: rgb(255 122 51 / 0.22);
-  --color-glow: rgb(255 122 51 / 0.3);
-  --color-ring: #ff8a4c;
+  --color-bg: #05211d;
+  --color-bg-elev: #0b332c;
+  --color-bg-2: #082a25;
+  --color-field: #0f4239;
+  --color-fg: #dcf7e5;
+  --color-fg-muted: #a8ccbc;
+  --color-fg-subtle: #8db3a3;
+  --color-border: rgb(220 247 229 / 0.16);
+  --color-border-strong: rgb(220 247 229 / 0.36);
+  --color-accent: #ff9cc2;
+  --color-mark: #ff9cc2;
+  --color-wash: #5b2a41;
+  --color-ring: #dcf7e5;
+  --color-inside: #97e0b2;
+  --color-on-inside: #06302a;
+  --color-line: #b5124f;
+  --color-on-line: #ffffff;
   color-scheme: dark;
 }
 
@@ -52,6 +69,7 @@
   --color-bg: var(--color-bg);
   --color-bg-elev: var(--color-bg-elev);
   --color-bg-2: var(--color-bg-2);
+  --color-field: var(--color-field);
   --color-fg: var(--color-fg);
   --color-fg-muted: var(--color-fg-muted);
   --color-fg-subtle: var(--color-fg-subtle);
@@ -60,52 +78,46 @@
   --color-accent: var(--color-accent);
   --color-mark: var(--color-mark);
   --color-wash: var(--color-wash);
-  --color-glow: var(--color-glow);
   --color-ring: var(--color-ring);
 }
 
 @theme {
-  --font-sans: 'Instrument Sans Variable', 'Instrument Sans Fallback', Arial, sans-serif;
-  /* Headings use the text face at normal width (v4); the condensed cut is retired. */
+  --font-sans: 'Anek Latin Variable', 'Anek Latin Fallback', Arial, sans-serif;
   --font-display: var(--font-sans);
-  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
 
   /*
-   * Type scale (v4). The hero's role is the largest text on the page; section
-   * headings and project names sit well below it. The smallest text anywhere
-   * is --text-meta (14px).
+   * Type scale (v5). The hero's role fills the container's width and is by far
+   * the largest text on the page (.hero__title in lens.css). The smallest text
+   * anywhere is --text-meta (15px).
    */
-  --text-display: clamp(2.5rem, 5.2vw, 4.25rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.03em;
-  --text-title: clamp(2.25rem, 4.6vw, 3.75rem);
-  --text-title--line-height: 1.04;
-  --text-title--letter-spacing: -0.03em;
-  --text-h2: clamp(1.75rem, 2.6vw, 2.25rem);
-  --text-h2--line-height: 1.1;
-  --text-h2--letter-spacing: -0.02em;
-  --text-work: clamp(1.5rem, 2vw, 1.75rem);
-  --text-work--line-height: 1.15;
-  --text-work--letter-spacing: -0.015em;
+  --text-title: clamp(2.75rem, 7vw, 5.5rem);
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.045em;
+  --text-h2: clamp(2rem, 4.4vw, 3.5rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.035em;
+  --text-work: clamp(1.75rem, 2.4vw, 2.125rem);
+  --text-work--line-height: 1.08;
+  --text-work--letter-spacing: -0.03em;
   /* Names in a list: roles, capabilities. */
-  --text-name: clamp(1.25rem, 1.6vw, 1.375rem);
-  --text-name--line-height: 1.25;
-  --text-name--letter-spacing: -0.01em;
+  --text-name: clamp(1.375rem, 1.8vw, 1.5rem);
+  --text-name--line-height: 1.2;
+  --text-name--letter-spacing: -0.015em;
   /* Case-study section headings. */
-  --text-section: clamp(1.5rem, 2.2vw, 1.875rem);
-  --text-section--line-height: 1.15;
-  --text-section--letter-spacing: -0.015em;
-  --text-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+  --text-section: clamp(1.75rem, 2.6vw, 2.25rem);
+  --text-section--line-height: 1.08;
+  --text-section--letter-spacing: -0.03em;
+  --text-h3: clamp(1.375rem, 2vw, 1.625rem);
   --text-h3--line-height: 1.2;
-  --text-h3--letter-spacing: -0.01em;
-  --text-lede: clamp(1.125rem, 1.4vw, 1.25rem);
-  --text-lede--line-height: 1.55;
-  --text-body: 1.0625rem;
-  --text-body--line-height: 1.65;
-  --text-small: 0.9375rem;
-  --text-small--line-height: 1.6;
-  --text-meta: 0.875rem;
+  --text-h3--letter-spacing: -0.015em;
+  --text-lede: clamp(1.1875rem, 1.6vw, 1.4375rem);
+  --text-lede--line-height: 1.45;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+  --text-small: 1rem;
+  --text-small--line-height: 1.55;
+  --text-meta: 0.9375rem;
   --text-meta--line-height: 1.5;
   --text-meta--letter-spacing: 0;
 
@@ -113,7 +125,7 @@
   --container-prose: 640px;
 
   --radius-sm: 4px;
-  --radius-card: 14px;
+  --radius-card: 20px;
 
   --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
@@ -148,12 +160,12 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Headings: Instrument Sans at normal width, semibold. The serif accent is .u-accent. */
+  /* Headings: Anek Latin, bold. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     text-wrap: balance;
   }
 
@@ -199,17 +211,10 @@
     letter-spacing: var(--text-meta--letter-spacing);
   }
 
-  /* A small label over a group: sans, medium weight, no brackets or capitals. */
-  .u-label {
-    font-size: var(--text-meta);
-    font-weight: 500;
-    line-height: var(--text-meta--line-height);
-  }
-
   /* Display type outside a heading element: the heading cut. */
   .u-display {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   /* An arrow in a 44px ring that fills on hover: the "go" mark for big links. */
@@ -219,47 +224,36 @@
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--color-border-strong);
+    border: 2px solid var(--color-fg);
     border-radius: 999px;
     color: var(--color-fg);
     transition:
       background-color var(--duration-base) var(--ease-hover),
       color var(--duration-base) var(--ease-hover),
-      border-color var(--duration-base) var(--ease-hover),
       transform var(--duration-slow) var(--ease-entrance);
   }
 
   .group:hover .u-arrow-ring,
   .group:focus-visible .u-arrow-ring {
-    border-color: var(--color-fg);
     background-color: var(--color-fg);
     color: var(--color-bg);
   }
 
-  /* The serif-italic accent word inside a condensed headline. */
-  .u-accent {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-stretch: 100%;
-    letter-spacing: -0.01em;
-  }
-
   /*
-   * Text link: an amber underline that thickens on hover and focus. A real
+   * Text link: an underline that thickens on hover and focus. A real
    * text-decoration, not a box-shadow: forced-colors mode strips shadows.
    */
   .u-link {
     text-decoration-line: underline;
     text-decoration-color: var(--color-mark);
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: 2px;
     text-underline-offset: 0.22em;
     transition: text-decoration-thickness var(--duration-fast) var(--ease-hover);
   }
 
   .u-link:hover,
   .u-link:focus-visible {
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 3px;
   }
 
   /* Standalone link or button: a 44px tap target. */
@@ -280,8 +274,7 @@
     place-items: center;
     width: 44px;
     height: 44px;
-    color: var(--color-fg-muted);
-    transition: color var(--duration-fast) var(--ease-hover);
+    color: var(--color-fg);
   }
 
   .u-icon-btn::before {
@@ -296,12 +289,54 @@
     position: relative;
   }
 
-  .u-icon-btn:hover {
-    color: var(--color-fg);
-  }
-
   .u-icon-btn:hover::before {
     background-color: color-mix(in srgb, var(--color-fg) 8%, transparent);
+  }
+
+  /*
+   * The same button with its name: an icon on small screens (the name stays for
+   * screen readers), and from 860px the plain word, like the section links.
+   */
+  .u-icon-btn--word > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 860px) {
+    .u-icon-btn--word {
+      display: inline-flex;
+      width: auto;
+      padding-inline: 0.75rem;
+      text-decoration: none;
+      text-underline-offset: 0.4em;
+      text-decoration-thickness: 2px;
+    }
+
+    .u-icon-btn--word > svg,
+    .u-icon-btn--word::before {
+      display: none;
+    }
+
+    .u-icon-btn--word > span {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+
+    .u-icon-btn--word:hover {
+      text-decoration-line: underline;
+    }
+
+    .u-icon-btn.u-icon-btn--word:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: -2px;
+    }
   }
 
   /* An outlined pill inside a 44px tap target: the link is the target, the inner span the pill. */
@@ -320,19 +355,30 @@
     gap: 0.375rem;
     height: 2.25rem;
     padding-inline: 0.875rem;
-    border: 1px solid var(--color-border-strong);
+    border: 2px solid var(--color-fg);
     border-radius: 999px;
-    font-size: var(--text-meta);
-    font-weight: 500;
+    font-size: var(--text-small);
+    font-weight: 600;
     white-space: nowrap;
+
+    /* The header has to fit in 320px. */
+    @media (max-width: 639px) {
+      padding-inline: 0.625rem;
+      font-size: var(--text-meta);
+    }
+
+    @media (max-width: 359px) {
+      padding-inline: 0.5rem;
+    }
+
     transition:
-      border-color var(--duration-fast) var(--ease-hover),
-      background-color var(--duration-fast) var(--ease-hover);
+      background-color var(--duration-fast) var(--ease-hover),
+      color var(--duration-fast) var(--ease-hover);
   }
 
   .u-pill-link:hover .u-pill {
-    border-color: var(--color-fg);
-    background-color: color-mix(in srgb, var(--color-fg) 5%, transparent);
+    background-color: var(--color-fg);
+    color: var(--color-field);
   }
 
   /* Both draw their ring on the shape, not on the square tap target. */
@@ -347,43 +393,47 @@
     outline-offset: 2px;
   }
 
-  /* Primary action: an ink pill (fg fill, bg text). */
+  /* Primary action: a solid ink key that lifts on hover and presses back down. */
   .u-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.625rem;
     min-height: 48px;
     padding-inline: 1.375rem;
-    border: 1px solid transparent;
-    border-radius: 999px;
+    border: 2px solid var(--color-fg);
+    border-radius: 12px;
     background-color: var(--color-fg);
     color: var(--color-bg);
-    font-size: var(--text-small);
-    font-weight: 500;
+    font-size: var(--text-body);
+    font-weight: 650;
+    line-height: 1;
     text-decoration: none;
+    cursor: pointer;
     transition:
-      background-color var(--duration-base) var(--ease-hover),
-      border-color var(--duration-base) var(--ease-hover),
-      box-shadow var(--duration-base) var(--ease-hover);
+      translate var(--duration-fast) var(--ease-hover),
+      box-shadow var(--duration-fast) var(--ease-hover);
   }
 
-  /* Accent, not mark: the hover keeps AA contrast for its text in both themes. */
   .u-btn:hover {
-    background-color: var(--color-accent);
-    box-shadow: 0 0 32px var(--color-glow);
+    translate: 0 -3px;
+    box-shadow: 0 5px 0 -1px color-mix(in srgb, var(--color-fg) 45%, transparent);
   }
 
-  /* Secondary action: the same pill, outlined. */
+  .u-btn:active {
+    translate: none;
+    box-shadow: none;
+  }
+
+  .u-btn--small {
+    min-height: 44px;
+    padding-inline: 1.125rem;
+    font-size: var(--text-small);
+  }
+
+  /* Secondary action: the same key, outlined. */
   .u-btn--ghost {
-    border-color: var(--color-border-strong);
     background-color: transparent;
     color: var(--color-fg);
-  }
-
-  .u-btn--ghost:hover {
-    border-color: var(--color-fg);
-    background-color: transparent;
-    box-shadow: none;
   }
 
   /* Evidence: a wash plus an underline mark, not colour alone. */

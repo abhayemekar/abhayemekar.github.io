@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-skills="stack" data-extras="on" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>v5 mockup: Lens in Monsoon</title>
+<!-- Mockup only. The real site keeps its fonts self-hosted. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="#top">Abhay Yemekar</a>
+  <nav aria-label="Main">
+    <a href="#work">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+  </nav>
+  <div class="links">
+    <a href="https://github.com/abhay-yemekar" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="https://www.linkedin.com/in/abhayyemekar/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a class="pill" href="#">Resume</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero hero-lens" data-lens="hero">
+    <div class="layer surface">
+      <h1 class="big"><span>Full-stack</span><span>AI Engineer</span></h1>
+      <p class="say">I build AI systems that show their work. Agents, RAG pipelines, and the backends that ship them.</p>
+      <p class="now" data-extra>Software Engineer at Translytics in Pune. Before that, Tata Elxsi, including work for Mahindra &amp; Mahindra.</p>
+      <div class="acts">
+        <a class="btn" href="#work">View projects</a>
+        <a class="btn ghost" href="mailto:abhay.s.yemekar@gmail.com">Email me</a>
+        <button class="btn ghost" type="button" data-inside aria-pressed="false">See inside</button>
+      </div>
+    </div>
+    <div class="layer inside" aria-hidden="true">
+      <div class="big outline"><span>Full-stack</span><span>AI Engineer</span>
+        <i class="bit" style="left:3%;top:15%">React, Next.js</i>
+        <i class="bit" style="left:27%;top:30%">FastAPI</i>
+        <i class="bit" style="left:47%;top:12%">Postgres, pgvector</i>
+        <i class="bit" style="left:73%;top:30%">Docker, CI</i>
+        <i class="bit dash" style="left:2%;top:64%">Model proposes</i>
+        <i class="bit" style="left:26%;top:82%">Code checks</i>
+        <i class="bit" style="left:49%;top:63%">Quote found</i>
+        <i class="bit" style="left:73%;top:66%">Then it counts</i>
+      </div>
+      <p class="say">Inside this page: plain HTML and CSS, a few kB of script, no framework in your browser and no tracking.</p>
+    </div>
+    <div class="ring" aria-hidden="true"></div>
+    <p class="hint" data-hint>Move the lens over the words</p>
+  </section>
+
+  <!-- Suggested addition: proof straight after the hero, each figure with its source -->
+  <section class="proofline" data-extra aria-label="In short">
+    <div class="wrap"><p>Five projects you can try right now. CandidLens was downloaded <a href="https://www.npmjs.com/package/candidlens" target="_blank" rel="noopener noreferrer">375 times on npm</a> in the last month, and its scores matched the expected call <a href="#work">29 times out of 30</a>.</p></div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="wrap">
+      <div class="head"><h2>Projects</h2><p>Pass the lens over a screenshot to see how it works underneath.</p></div>
+      <div class="tiles" data-tiles></div>
+    </div>
+  </section>
+
+  <section class="check" id="check">
+    <div class="wrap two">
+      <div><h2>Don’t take my word for it</h2><p class="say">Seven claims about my work. Some are made up. Call each one, and the page shows you the source.</p></div>
+      <div class="claims" data-claims></div>
+    </div>
+  </section>
+
+  <section class="skills" id="skills">
+    <div class="wrap"><div class="head"><h2>Skills</h2><p>A full stack, top to bottom.<span class="pick"> Pick a tool to see where I used it.</span></p></div></div>
+    <div class="stack" data-stack></div>
+    <div class="wrap shelf" data-shelf></div>
+  </section>
+
+  <section class="exp" id="experience">
+    <div class="wrap">
+      <h2>Experience</h2>
+      <ol>
+        <li><span class="when">Mar 2026 to now</span><div><h3>Software Engineer, Translytics</h3><p>AI and backend engineering on a multi-tenant supply-chain planning SaaS.</p></div></li>
+        <li><span class="when">Dec 2023 to Feb 2026</span><div><h3>Software Engineer, Tata Elxsi</h3><p>Two years of production Python, then a deliberate move into generative AI.</p></div></li>
+        <li><span class="when">Jul to Oct 2023</span><div><h3>Intern, PHN Technology</h3><p>An end-to-end sports analytics pipeline for the T20 World Cup.</p></div></li>
+        <li><span class="when">Jan to May 2023</span><div><h3>SDE Intern, BitMap Technology</h3><p>A three-factor login for online banking: face, then email OTP, then a voice phrase.</p></div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <h2 class="mid">Open to AI engineering roles and interesting problems.</h2>
+    <div class="acts"><a class="btn" href="mailto:abhay.s.yemekar@gmail.com">abhay.s.yemekar@gmail.com</a><button class="btn ghost" type="button" data-copy data-extra>Copy email</button></div>
+    <p class="visit" data-visit></p>
+    <!-- Suggested addition: the only legal text this site needs -->
+    <div class="small" data-extra>
+      <p><b>Privacy.</b> No cookies, no analytics, no forms. If you switch the theme, your browser remembers it. GitHub hosts this site and logs visitor IP addresses for security.</p>
+      <p><b>Credits.</b> Set in Anek Latin by Ek Type. The code is open source under the MIT License; the words and images are mine.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="bar" role="group" aria-label="Mockup controls">
+  <fieldset><legend>Skills</legend>
+    <button type="button" data-set="skills" data-val="stack">Stack</button>
+    <button type="button" data-set="skills" data-val="list">Plain list</button>
+  </fieldset>
+  <fieldset><legend>Suggested additions</legend>
+    <button type="button" data-set="extras" data-val="on">Show</button>
+    <button type="button" data-set="extras" data-val="off">Hide</button>
+  </fieldset>
+  <fieldset><legend>Motion</legend>
+    <button type="button" data-set="motion" data-val="on">On</button>
+    <button type="button" data-set="motion" data-val="off">Off</button>
+  </fieldset>
+</div>
+
+<script src="mock.js"></script>
+</body>
+</html>

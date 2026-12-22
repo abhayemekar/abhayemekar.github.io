@@ -1,50 +1,50 @@
-import { capabilities } from '../data/skills'
+import { layers, places } from '../data/skills'
 import { sections } from '../data/sections'
-import { ExternalArrow } from './Icons'
-import { SectionShell } from './SectionShell'
 
 /**
- * Skills as cards, about one screen in all: what each covers, the tools, and
- * "Used in" with the projects that show it, so the evidence sits right next
- * to the claim. No skill bars and no chip wall.
+ * Skills as a stack: six coloured layers of one app, cut open. It reads as a
+ * plain list, so a tool can be found at a glance. Pressing one shows where it was
+ * used, with links (src/client/skills.ts). The projects carry the fuller answer
+ * in their "Built with" lines.
  */
 export function Skills() {
   return (
-    <SectionShell section={sections.skills}>
-      <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
-        {capabilities.map((capability) => (
-          <li key={capability.label} className="flex flex-col rounded-card border border-border bg-bg-elev p-6" data-reveal>
-            <h3 className="m-0 text-name">{capability.label}</h3>
-            <p className="m-0 mt-2 text-small text-fg-muted">{capability.does}</p>
+    <section id={sections.skills.id} aria-labelledby="skills-heading" className="pt-16 lg:pt-24" data-skills={JSON.stringify(places)}>
+      <div className="u-container mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 lg:mb-10">
+        <h2 id="skills-heading" className="m-0 text-h2">
+          {sections.skills.label}
+        </h2>
+        <p className="m-0 text-small text-fg-subtle">
+          A full stack, top to bottom. <span data-js-only>Pick a tool to see where I used it.</span>
+        </p>
+      </div>
 
-            <ul aria-label="Tools" className="m-0 mt-4 mb-5 flex list-none flex-wrap gap-1.5 p-0">
-              {capability.tools.map((tool) => (
-                <li key={tool} className="u-meta rounded-sm border border-border bg-bg px-2 py-0.5 text-fg-muted">
-                  {tool}
+      {layers.map((layer) => (
+        <div key={layer.name} className="layer tone" data-tone={layer.tone} data-layer>
+          <div className="u-container layer__grid">
+            <h3 className="layer__name">{layer.name}</h3>
+            <ul className="layer__tools">
+              {layer.tools.map((tool) => (
+                <li key={tool.name}>
+                  {tool.in || tool.note ? (
+                    <button
+                      type="button"
+                      className="layer__tool"
+                      {...(tool.in ? { 'data-in': tool.in.join('|') } : {})}
+                      {...(tool.note ? { 'data-note': tool.note } : {})}
+                    >
+                      {tool.name}
+                    </button>
+                  ) : (
+                    <span className="layer__tool">{tool.name}</span>
+                  )}
                 </li>
               ))}
             </ul>
-
-            <div className="mt-auto flex flex-wrap items-center gap-x-4 border-t border-border pt-3">
-              <span className="u-meta text-fg-subtle">Used in</span>
-              {capability.proof.map((proof) => {
-                const external = proof.href.startsWith('http')
-                return (
-                  <a
-                    key={proof.href}
-                    href={proof.href}
-                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="u-meta u-tap gap-1 font-medium text-fg no-underline"
-                  >
-                    <span className="u-link">{proof.label}</span>
-                    {external && <ExternalArrow />}
-                  </a>
-                )
-              })}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </SectionShell>
+            <p className="layer__where" aria-live="polite" data-where />
+          </div>
+        </div>
+      ))}
+    </section>
   )
 }

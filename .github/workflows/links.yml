@@ -1,0 +1,29 @@
+name: Weekly link check
+
+# Visits every link on the live site (scripts/check-links.mjs). When one is
+# broken the run fails, and GitHub emails whoever last edited this schedule.
+#
+# GitHub pauses schedules in a public repo after 60 days with no commits. The
+# Actions tab then shows a button to turn this back on.
+on:
+  schedule:
+    # Mondays, 09:00 in India.
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check every link
+        run: npm run check:links

@@ -80,6 +80,12 @@ export type CaseStudy = {
   summary: string
   /** The engineering pattern in a few words, e.g. "Model output as untrusted input". */
   pattern: string
+  /**
+   * The home page tile: its ground (src/styles/tones.css), and the ids of the
+   * diagram nodes that "See inside" shows, in the order the data takes. They are
+   * the main steps, not all of them; the case page has the whole diagram.
+   */
+  tile: { tone: 'deep' | 'pink' | 'tint' | 'mint' | 'pop'; steps: string[] }
   glance: { role: string | Todo; status: string; license?: string; stack: string[] }
   links: ProjectLink[]
   problem: string
@@ -87,8 +93,6 @@ export type CaseStudy = {
   architecture: { diagram: DiagramSpec; caption: string }
   /** Shows the interactive CandidLens explainer (real engine output) after the architecture. */
   explainer?: boolean
-  /** Set while decision wording awaits Abhay's confirmation (Gate 3). */
-  decisionsDraft?: boolean
   decisions: Decision[]
   evaluation?: { method: string; results: (Measured | Todo)[]; note?: string }
   outcome: { facts: string[]; metrics?: Measured[] }
@@ -304,6 +308,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'Scores a resume against a rubric you control. The model quotes its evidence, and code checks the quote is really in the resume before the score counts.',
     pattern: 'The model proposes; code verifies',
+    tile: { tone: 'deep', steps: ['resume', 'score', 'locate', 'span', 'overall'] },
     explainer: true,
     glance: {
       role: 'Solo',
@@ -342,7 +347,6 @@ export const caseStudies: CaseStudy[] = [
       diagram: candidlensDiagram,
       caption: 'The model proposes; code verifies. Embeddings (pgvector) power search and Ask, never scoring.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'The model quotes; code finds the quote.',
@@ -408,6 +412,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A topic in, a researched draft out. The model picks source passages by ID and returns structured JSON; code owns the quotes, the HTML and the sanitising.',
     pattern: 'Model output as untrusted input',
+    tile: { tone: 'pink', steps: ['select', 'check', 'write', 'render', 'sanitise'] },
     glance: {
       role: 'Solo',
       status: 'Free public beta',
@@ -443,7 +448,6 @@ export const caseStudies: CaseStudy[] = [
       caption:
         'The model plans, selects and writes; code fetches, checks, renders and sanitises. No step lets model text reach the page as markup.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'The model returns JSON; a template writes the HTML.',
@@ -497,6 +501,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'Quarterly results and earnings calls in, a structured outlook out. Code extracts the numbers; the model writes the narrative from inputs it is handed.',
     pattern: 'Code extracts the numbers',
+    tile: { tone: 'tint', steps: ['fetch', 'extract', 'rag', 'write', 'parse'] },
     glance: {
       role: 'Solo',
       status: 'Live on a free tier · Indian listed companies',
@@ -537,7 +542,6 @@ export const caseStudies: CaseStudy[] = [
       caption:
         'The numbers never pass through the model as raw text: code parses them out of the filings and hands them over.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'Code extracts the numbers.',
@@ -582,6 +586,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A published Chrome extension for reusable snippets and prompts. Copying stays on the device; anything that touches the cloud is authorised by the server, not the UI.',
     pattern: 'The server is the authorisation boundary',
+    tile: { tone: 'mint', steps: ['panel', 'signin', 'auth', 'functions', 'store'] },
     glance: {
       role: 'Solo',
       status: 'v1.3.5 · 1 Nov 2026 · Chrome Web Store',
@@ -623,7 +628,6 @@ export const caseStudies: CaseStudy[] = [
       caption:
         'Copying never needs the network. Backup and sharing do, and the server validates every one of those requests.',
     },
-    decisionsDraft: true,
     decisions: [
       {
         title: 'A native side panel, not an injected iframe.',
@@ -672,6 +676,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A Turbo C++ 3.0-style IDE that runs Python 3.14 in the browser through Pyodide: no install, no server, no account. An early build, live and open source.',
     pattern: 'Code runs on its own origin',
+    tile: { tone: 'pop', steps: ['files', 'desktop', 'map', 'relay', 'worker'] },
     glance: {
       role: 'Solo',
       status: 'Early build · not yet v1',
@@ -708,8 +713,7 @@ export const caseStudies: CaseStudy[] = [
       diagram: pyturboDiagram,
       caption: 'Python never runs where your work is saved. Only a checked message channel crosses from the editor to the runtime.',
     },
-    // Written from the repo's plan, decisions and runtime-boundary docs; awaiting Abhay's read.
-    decisionsDraft: true,
+    // Written from the repo's plan, decisions and runtime-boundary docs. Abhay approved all five studies on 2026-12-22.
     decisions: [
       {
         title: 'Run Python on its own origin.',

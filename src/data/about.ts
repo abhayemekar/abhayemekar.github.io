@@ -6,7 +6,7 @@ import type { Todo } from '../lib/todo'
  * paragraph ties the voice to the projects; every claim in it is visible in a
  * case study.
  */
-export const about: { lede: string; paragraphs: string[]; personal: string | Todo } = {
+export const about: { lede: string; paragraphs: string[]; personal: string | Todo; outside: string; portrait: { src: string; widths: number[]; width: number; height: number; alt: string } } = {
   lede: 'I like building things that actually work.',
 
   paragraphs: [
@@ -18,4 +18,16 @@ export const about: { lede: string; paragraphs: string[]; personal: string | Tod
   // From the education record already on this site.
   personal:
     'At college I coordinated Team Pragyaa, one of the institute’s largest national socio-technical fests, and volunteered at Smart India Hackathon 2020.',
+
+  // From Abhay, 2026-12-22.
+  outside: 'Outside work, I play snooker, watch series, follow esports, and love to ride.',
+
+  // His own photo, cropped, with its metadata removed (scripts/gen-media.mjs).
+  portrait: {
+    src: '/media/about/portrait',
+    widths: [370, 740],
+    width: 740,
+    height: 925,
+    alt: 'Abhay Yemekar in a light blue shirt, smiling, in front of green plants.',
+  },
 }

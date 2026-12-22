@@ -16,7 +16,7 @@ export function MoreProjects() {
       </div>
       <ul className="m-0 grid list-none p-0 md:grid-cols-2 md:gap-x-10">
         {secondaryProjects.map((project) => (
-          <li key={project.name} className="border-b border-border" data-reveal>
+          <li key={project.name} className="border-b border-border">
             <a
               href={project.href}
               target="_blank"

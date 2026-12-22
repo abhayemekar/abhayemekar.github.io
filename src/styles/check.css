@@ -1,0 +1,200 @@
+/*
+ * "Check me" (src/components/CheckMe.tsx). The section has a deep ground and
+ * the claims sit on it as white cards, so each redefines the text tokens.
+ */
+.check {
+  --color-fg: #dcf7e5;
+  --color-fg-muted: #a8ccbc;
+  --color-ring: #dcf7e5;
+  padding-block: clamp(4rem, 8vw, 7rem);
+  background-color: #06302a;
+  color: var(--color-fg);
+}
+
+.check__grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 960px) {
+  .check__grid {
+    grid-template-columns: 1fr 1.15fr;
+    align-items: start;
+  }
+}
+
+.check__list {
+  display: grid;
+  gap: 2.5rem;
+  min-width: 0;
+  /* Room for the cards' offset shadow. */
+  margin: 0 20px 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim {
+  --color-fg: #06302a;
+  --color-fg-muted: #3b5c55;
+  --color-mark: #cc1c5e;
+  --color-ring: #06302a;
+  --color-bg: #ffffff;
+  --right: #0b7a4b;
+  --wrong: #b5124f;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 2.6vw, 2.25rem);
+  border-radius: 24px;
+  background-color: var(--color-bg);
+  box-shadow:
+    10px 10px 0 #b5124f,
+    20px 20px 0 #6d1a3c;
+  color: var(--color-fg);
+}
+
+:root[data-theme='dark'] .check {
+  background-color: #0f4239;
+}
+
+:root[data-theme='dark'] .claim {
+  --color-fg: #dcf7e5;
+  --color-fg-muted: #a8ccbc;
+  --color-mark: #ff9cc2;
+  --color-ring: #dcf7e5;
+  --color-bg: #05211d;
+  --right: #7fdca6;
+  --wrong: #ff9cc2;
+}
+
+.claim__say {
+  max-width: 24ch;
+  margin: 0.75rem 0 0;
+  font-size: clamp(1.625rem, 2.7vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.claim__ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.75rem;
+}
+
+.claim__ask > * {
+  flex: 1;
+  justify-content: center;
+  min-height: 56px;
+}
+
+.claim__answer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--color-fg);
+}
+
+.claim__answer mark {
+  padding-inline: 0.1em;
+  background-color: transparent;
+  background-image: linear-gradient(var(--color-wash), var(--color-wash));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.claim__stamp {
+  --stamp: var(--wrong);
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border: 3px solid var(--stamp);
+  border-radius: 8px;
+  background-color: var(--color-bg);
+  color: var(--stamp);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1;
+  rotate: 5deg;
+}
+
+[data-real='true'] .claim__stamp {
+  --stamp: var(--right);
+}
+
+.claim__next {
+  align-self: stretch;
+  justify-content: center;
+  min-height: 56px;
+  margin-top: auto;
+}
+
+/* Keeps the source line clear of the button on a short card. */
+.claim__answer > p:not(.claim__stamp) {
+  margin-bottom: 1.25rem;
+}
+
+/*
+ * With JavaScript, one claim at a time and no answer until it's called. This
+ * hangs on .js (set before first paint), not on the game's script, so answers
+ * never flash. If that script can't load, main.ts sets data-check="open" and
+ * the plain list comes back.
+ */
+html.js .check:not([data-check='open']) {
+  .check__grid {
+    align-items: center;
+  }
+
+  .claim:not([data-now]),
+  .claim:not([data-answered]) .claim__answer,
+  .claim[data-answered] .claim__ask {
+    display: none;
+  }
+
+  /* Tall enough for a claim with its answer, so calling it doesn't move the page. */
+  .claim {
+    min-height: 27rem;
+  }
+
+  @media (max-width: 379px) {
+    .claim {
+      min-height: 31rem;
+    }
+  }
+}
+
+.check[data-check='open'] [data-js-only] {
+  display: none;
+}
+
+html[data-motion='on'] .claim[data-answered] .claim__stamp {
+  animation: stamp-land 280ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+html[data-motion='on'] .claim[data-answered] mark {
+  animation: mark-sweep 600ms 150ms var(--ease-entrance) backwards;
+}
+
+@keyframes stamp-land {
+  from {
+    rotate: -8deg;
+    scale: 1.9;
+    opacity: 0;
+  }
+}
+
+@keyframes mark-sweep {
+  from {
+    background-size: 0 100%;
+  }
+}

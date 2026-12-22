@@ -1,0 +1,212 @@
+/*
+ * Print, and "Save as PDF". Ink on white whatever the theme, no controls, and
+ * everything the screen keeps folded away (the claims' answers) laid open.
+ * Printers drop backgrounds, so every coloured ground hands its text back to ink.
+ */
+@media print {
+  @page {
+    margin: 14mm 13mm;
+  }
+
+  /* !important, because each theme and tone sets the same tokens for itself. */
+  :root,
+  .tone,
+  .check,
+  .claim,
+  .footer {
+    --color-bg: #ffffff !important;
+    --color-bg-elev: #ffffff !important;
+    --color-bg-2: #ffffff !important;
+    --color-field: #ffffff !important;
+    --color-fg: #06302a !important;
+    --color-fg-muted: #2c4d46 !important;
+    --color-fg-subtle: #2c4d46 !important;
+    --color-border: #b9c7c2 !important;
+    --color-border-strong: #06302a !important;
+    --color-accent: #b5124f !important;
+    --color-mark: #b5124f !important;
+    --color-wash: transparent !important;
+    --ground: #ffffff !important;
+    --right: #0b7a4b !important;
+    --wrong: #b5124f !important;
+    color-scheme: light;
+  }
+
+  html {
+    font-size: 11px;
+  }
+
+  .check,
+  .claim {
+    background-color: #ffffff !important;
+    box-shadow: none;
+  }
+
+  /* A filled button would print as white text on nothing. */
+  .u-btn {
+    padding-inline: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-fg);
+  }
+
+  /* Nothing to press on paper. */
+  [data-nav] ul,
+  [data-nav] [data-theme-toggle],
+  .scroll-progress,
+  .lens-inside,
+  .lens-ring,
+  .hero__hint,
+  .hero__actions,
+  [data-js-only],
+  [data-lens-toggle],
+  [data-film-toggle],
+  [data-blind-toggle],
+  [data-check-end],
+  .u-arrow-ring,
+  nav[aria-label='More case studies'],
+  .footer a[href='#top'],
+  .footer a[href='/'] {
+    display: none !important;
+  }
+
+  /* The header stays for his name, which the hero leaves to it. */
+  [data-nav] {
+    position: static;
+  }
+
+  .u-container {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .hero__title {
+    font-size: 88px;
+  }
+
+  .hero__layer,
+  .check,
+  .footer,
+  #skills,
+  main section {
+    padding-block: 1.25rem !important;
+  }
+
+  /* All seven claims, each with its answer. */
+  .check .check__list {
+    margin: 0;
+  }
+
+  .check .claim:not([data-check-end]) {
+    display: flex !important;
+    min-height: 0 !important;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--color-border-strong);
+    border-radius: 0;
+  }
+
+  .check .claim__answer {
+    display: flex !important;
+    margin-top: 0.4rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .claim .claim__say {
+    max-width: none;
+    font-size: 1.25rem;
+  }
+
+  .claim .claim__stamp {
+    top: 0.8rem;
+    right: 0;
+    rotate: none;
+    font-size: 1rem;
+  }
+
+  .tile,
+  .layer {
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--color-border-strong);
+    border-radius: 0;
+  }
+
+  .layer {
+    margin-top: 0;
+  }
+
+  .layer__tool {
+    min-height: 0;
+    font-size: 1.0625rem;
+  }
+
+  .tiles {
+    display: block;
+  }
+
+  .tile:nth-child(n):nth-child(n) {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    gap: 1.25rem;
+  }
+
+  .tile__frame {
+    align-self: start;
+    aspect-ratio: 16 / 10;
+  }
+
+  .tile__text {
+    margin-top: 0;
+  }
+
+  #about .u-container > .grid {
+    grid-template-columns: 10rem 1fr;
+    gap: 1.75rem;
+    break-inside: avoid;
+  }
+
+  #about .u-container > .grid > * {
+    grid-column: auto;
+  }
+
+  .portrait {
+    max-width: 10rem;
+    padding: 0;
+  }
+
+  .portrait img {
+    box-shadow: none;
+  }
+
+  .footer__heading {
+    max-width: none;
+    font-size: 2rem;
+  }
+
+  /* A diagram not yet scrolled to is still waiting to draw. */
+  svg[data-draw].is-pending * {
+    opacity: 1 !important;
+    scale: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  /* On paper a link needs its address. The email is already spelled out. */
+  .footer ul a[href^='http']::after {
+    content: ' ' attr(href);
+    font-weight: 400;
+  }
+
+  .tile,
+  .claim,
+  .layer,
+  li,
+  figure,
+  dl > div {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

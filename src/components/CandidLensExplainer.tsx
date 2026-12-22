@@ -46,7 +46,7 @@ export function CandidLensExplainer({ headingLevel = 3 }: { headingLevel?: 2 | 3
       id="how-candidlens-scores"
       data-explainer
       aria-labelledby="explainer-title"
-      className="m-0 mt-8 scroll-mt-24 rounded-card border border-border bg-bg-elev"
+      className="m-0 mt-8 scroll-mt-24 rounded-card border-2 border-fg"
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border px-5 py-4 lg:px-6">
         <Heading id="explainer-title" className="m-0 text-[1.375rem]">

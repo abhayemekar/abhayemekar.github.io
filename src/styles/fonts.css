@@ -5,35 +5,20 @@
  * files, which pull in subsets the site never renders. The unicode-range is
  * Fontsource's latin range. It has no → or ↗, so arrows stay inline SVG.
  *
- * v4 type: Instrument Sans for text and headings, at normal width;
- * Instrument Serif Italic for the one accent clause (same foundry, a designed
- * pair); JetBrains Mono only for code-like text (the CandidLens explainer, the
- * diagram, offsets). Latin woff2 files: 57.3 + 22.1 + 40.4 KB = 117 KiB, under
- * the 130 KiB budget, and a page downloads only the faces it renders: the
- * home page needs no mono. The Instrument Sans file is the wdth one (width
- * 75–100%, weight 400–700) because Fontsource ships the latin subset that way.
+ * v5 type: Anek Latin (Ek Type, Mumbai; SIL OFL) for everything, and JetBrains
+ * Mono only for code-like text (the CandidLens explainer, the diagram). Latin
+ * woff2 files: 44.8 + 40.4 KB = 83 KiB, under the 130 KiB budget. A page
+ * downloads only the faces it renders, so the home page needs no mono. This is
+ * Anek's weight-only file: the one with the width axis is 104 KB.
  */
 
 @font-face {
-  font-family: 'Instrument Sans Variable';
+  font-family: 'Anek Latin Variable';
   font-style: normal;
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
+  font-weight: 100 800;
   font-display: swap;
-  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2')
+  src: url('@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2')
     format('woff2-variations');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2')
-    format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
@@ -55,28 +40,86 @@
  * Metric-matched fallbacks. A local font is rescaled to take up the same space
  * as the web font, so the swap doesn't move text.
  *
- * Measured in headless Chrome on 2026-10-16 with canvas measureText at 100px:
+ * Measured in headless Chrome (JetBrains Mono on 2026-10-16, Anek Latin on
+ * 2026-12-22) with canvas measureText at 100px:
  * size-adjust = width(web) / width(local) over a 150-character English sample;
  * ascent/descent-override = fontBoundingBox(web) / 100 / size-adjust.
  * Tuned for fonts on Windows, macOS and iOS. Android falls through to its
  * defaults.
  */
+/*
+ * One face per weight in use. Anek widens as it gets bolder and Arial has only
+ * two weights, so a single pair of numbers left the weights in between off by up to
+ * 5%: enough to wrap a line differently and move the page when the font arrived.
+ * Regular Arial stands in up to 500, bold from 550. Measured over the site's own text.
+ */
 @font-face {
-  font-family: 'Instrument Sans Fallback';
+  font-family: 'Anek Latin Fallback';
+  font-weight: 400;
   src: local('Arial');
-  size-adjust: 101.68%;
-  ascent-override: 95.4%;
-  descent-override: 24.59%;
+  size-adjust: 92.56%;
+  ascent-override: 97.24%;
+  descent-override: 21.61%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Instrument Serif Fallback';
-  font-style: italic;
-  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
-  size-adjust: 86.66%;
-  ascent-override: 114.24%;
-  descent-override: 35.77%;
+  font-family: 'Anek Latin Fallback';
+  font-weight: 500;
+  src: local('Arial');
+  size-adjust: 93.57%;
+  ascent-override: 96.18%;
+  descent-override: 21.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 550;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 88.43%;
+  ascent-override: 101.77%;
+  descent-override: 22.62%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 89.49%;
+  ascent-override: 100.57%;
+  descent-override: 22.35%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 650;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 90.39%;
+  ascent-override: 99.57%;
+  descent-override: 22.13%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 700;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 90.76%;
+  ascent-override: 99.16%;
+  descent-override: 22.04%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 800;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 92.46%;
+  ascent-override: 97.33%;
+  descent-override: 21.63%;
   line-gap-override: 0%;
 }
 

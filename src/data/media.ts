@@ -3,7 +3,6 @@
  *
  * - poster: 16:10 at 640 and 1024 wide (AVIF and WebP). Decorative: the
  *   project's name is always beside it, so it carries alt="".
- * - preview: a moving version for the work index, played on hover only.
  * - film: the case page's moving figure. Its still (film-640/960) is the
  *   image in the HTML, with real alt text; the motion layer plays the animated
  *   WebP over it while it's in view and motion is on.
@@ -17,7 +16,6 @@ export type Still = { name: string; alt: string; caption: string }
 
 export type ProjectMedia = {
   poster: string
-  preview?: { src: string; type: 'video/webm' | 'image/webp' }
   film?: Film
   stills?: Still[]
 }
@@ -27,7 +25,6 @@ const posterBase = (slug: string) => `/media/${slug}/poster`
 export const projectMedia: Record<string, ProjectMedia> = {
   candidlens: {
     poster: posterBase('candidlens'),
-    preview: { src: '/media/candidlens/preview.webp', type: 'image/webp' },
     film: {
       width: 960,
       height: 573,
@@ -37,7 +34,6 @@ export const projectMedia: Record<string, ProjectMedia> = {
   },
   searchscribe: {
     poster: posterBase('searchscribe'),
-    preview: { src: '/media/searchscribe/preview.webp', type: 'image/webp' },
     film: {
       width: 960,
       height: 600,
@@ -54,7 +50,6 @@ export const projectMedia: Record<string, ProjectMedia> = {
   },
   forecastgpt: {
     poster: posterBase('forecastgpt'),
-    preview: { src: '/media/forecastgpt/preview.webp', type: 'image/webp' },
     film: {
       width: 900,
       height: 563,
@@ -71,7 +66,6 @@ export const projectMedia: Record<string, ProjectMedia> = {
   },
   ydirect: {
     poster: posterBase('ydirect'),
-    preview: { src: '/media/ydirect/tour.webm', type: 'video/webm' },
     film: {
       width: 960,
       height: 540,
@@ -88,7 +82,6 @@ export const projectMedia: Record<string, ProjectMedia> = {
   },
   pyturbo: {
     poster: posterBase('pyturbo'),
-    preview: { src: '/media/pyturbo/preview.webp', type: 'image/webp' },
     film: {
       width: 960,
       height: 533,

@@ -26,8 +26,8 @@ export function CaseMedia({ slug }: { slug: string }) {
   return (
     <div className="grid items-end gap-x-8 gap-y-10 lg:grid-cols-12">
       {film && (
-        <figure className={`m-0 ${stills.length ? 'lg:col-span-8' : 'lg:col-span-10'}`} data-film={`/media/${slug}/film.webp`} data-wipe>
-          <div className="film-frame relative overflow-hidden rounded-card border border-border bg-bg-elev">
+        <figure className={`m-0 ${stills.length ? 'lg:col-span-8' : 'lg:col-span-10'}`} data-film={`/media/${slug}/film.webp`}>
+          <div className="film-frame relative overflow-hidden rounded-card bg-bg-2">
             <Picture
               base={`/media/${slug}/film`}
               widths={FILM_WIDTHS}
@@ -50,8 +50,8 @@ export function CaseMedia({ slug }: { slug: string }) {
         </figure>
       )}
       {stills.map((still) => (
-        <figure key={still.name} className="m-0 lg:col-span-4" data-wipe>
-          <div className="overflow-hidden rounded-card border border-border bg-bg-elev">
+        <figure key={still.name} className="m-0 lg:col-span-4">
+          <div className="overflow-hidden rounded-card bg-bg-2">
             <Picture
               base={`/media/${slug}/${still.name}`}
               widths={STILL_WIDTHS}
