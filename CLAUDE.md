@@ -3,9 +3,10 @@
 Personal portfolio for Abhay Yemekar. A home page plus one static page per case
 study, prerendered at build time and deployed to GitHub Pages at the apex domain
 `abhayemekar.me`. The overhaul plan is `docs/PORTFOLIO_BRIEF.md`. Decisions so
-far are in `docs/AUDIT.md` and `docs/STRATEGY.md`. The current design is v4
-("Readable"): `docs/V4-PLAN.md` holds its decisions and `docs/V4-REPORT.md` its
-measurements.
+far are in `docs/AUDIT.md` and `docs/STRATEGY.md`. The current design is v5
+("Lens", in the Monsoon colours): `docs/V5-PLAN.md` holds its decisions and
+measurements, and `docs/V5-CHECKLIST.md` what the site includes and leaves out,
+with reasons.
 
 ## Commands
 
@@ -16,19 +17,22 @@ npm run preview      # serve dist/ on :4173 (production check)
 npm run typecheck    # tsc --noEmit alone
 npm run gen:assets   # regenerate the favicons from the SVG monogram (sharp)
 npm run gen:og       # regenerate public/og/*.png share cards (headless Chrome, real fonts)
-npm run gen:media    # regenerate public/media/<slug>/ posters and previews (sharp)
+npm run gen:media    # regenerate public/media/<slug>/ posters, films, stills and the portrait (sharp)
+npm run check:links  # visit every link on the live site (or pass a base URL)
 ```
 
 There is no test suite and no linter. `npm run build` is the gate. It fails on a
-type error, on an unfilled template marker, and on a page over its weight budget
+type error, on an unfilled template marker, on content that contradicts itself
+(see "Checked at build time"), and on a page over its weight budget
 (`scripts/check-budgets.mjs`). Any of those fails the deploy. The budgets:
 - **Initial JS:** 10 kB.
 - **Deferred JS:** 10 kB for every chunk loaded after first paint together
-  (the explainer, the films, the motion layer).
+  (the lens, the claims, the skills, the footer, the explainer, the films, the
+  motion layer). v5 measures 4.3 kB.
 - **CSS:** 15 kB. **HTML:** 40 kB.
 - **Fonts:** 130 KiB.
 - **Images:** 400 kB per page, counted as the largest AVIF of every picture.
-  Films and previews load on demand and aren't counted.
+  Films load on demand and aren't counted.
 
 Audits, run against `npm run preview`:
 
@@ -40,27 +44,28 @@ Add `--preset=desktop` for the desktop pass. Run 3 times and take the median. Bo
 form factors must stay at 95+ in all four categories. Don't pass `--preset=perf`:
 it isn't a real preset and silently produces junk numbers.
 
-The CDP harnesses live outside the repo in `C:\Playground\claude-work\portfolio\harness`
-(see its README):
-- `axe-quick.mjs`: axe on given paths at 360 and 1280 in both themes
-- `v4contrast.mjs`: token contrast from computed styles, both themes, plus the
-  no-JS check
+The CDP harnesses live outside the repo in `C:\Playground\claude-work\portfolio\harness`.
+The ones for v5:
+- `clicktest.mjs`: real mouse clicks on the hero's buttons. **Run it after any
+  change to the hero or the lens.** Pressing a button from code hides the bug
+  where something invisible sits on top of it
+- `v5p1.mjs` (hero, lens), `v5p2.mjs` (tiles), `v5p3.mjs` (claims, skills),
+  `v5p4.mjs` (footer), `v5case.mjs` (case pages), `v5nav.mjs` (header)
+- `axe-quick.mjs`: axe on given paths at 360 and 1280 in both themes;
+  `axe-open.mjs` does the home page with everything opened
+- `v5contrast.mjs`: every text pair in use, both themes
+- `csp.mjs`: content-security-policy violations on every page
 - `lh.mjs`: Lighthouse, 3 runs plus the median
-- `inp.mjs`: click to next frame at 4× CPU throttle, plus Event Timing
-- `v4motion.mjs`: reveals end visible, diagram arrowheads, film buttons, with
-  motion on and under reduced motion
+- `print.mjs`: pages saved as PDF; `vt.mjs`: page transitions
 - `content-diff.mjs`: every line of the live site's text still present locally
   (`LOOSE=1` ignores CSS case and `[ ]`)
-- `v4shots.mjs`, `v4header.mjs`, `v4section.mjs`, `fullpages.mjs`: first-screen
-  shots, the header at phone widths, one section, full-page tiles
-- `sitecap.mjs`, `site-scroll.mjs`: capture a live site (scroll film, stills)
-- `a11y.mjs`, `fps.mjs`, `robust.mjs`, `phase3-check.mjs`, `phase4-check.mjs`:
-  the v3 checks, kept for the record (they expect the retired motion toggle
-  and particle hero)
 
-Headless Chrome can't decode VP9 WebM, so the yDirect hover preview only plays
-in a real browser. Under Git Bash, prefix harness runs with `MSYS_NO_PATHCONV=1`,
-or a path argument like `/` turns into a Windows path.
+The owner's Windows has animations off, so Chrome on this machine reports reduced
+motion unless told otherwise (`--force-prefers-no-reduced-motion`). Check both.
+Screenshots from a background tab can show unfinished frames and missing lazy
+images: scroll through a visible tab before believing one. Under Git Bash, prefix
+harness runs with `MSYS_NO_PATHCONV=1`, or a path argument like `/` turns into a
+Windows path.
 
 Results go to `runs/<date>-<label>/`. Pull requests into `main` run the same
 `npm run build` gate (`.github/workflows/check.yml`).
@@ -71,8 +76,8 @@ Results go to `runs/<date>-<label>/`. Pull requests into `main` run the same
   time only**: no React reaches the browser.
 - **Tailwind CSS v4** via `@tailwindcss/vite`, CSS-first, with no
   `tailwind.config.js`.
-- **Motion (v4):** CSS transitions plus a few small TypeScript enhancers. No
-  animation library: GSAP, Lenis and OGL were removed with v3's cinematic layer.
+- **Motion:** CSS transitions plus a few small TypeScript enhancers. No animation
+  library.
 - **sharp** (devDep) for offline asset generation.
 - No router, no CMS, no analytics, no tracking. Content lives in typed TS files.
 
@@ -84,21 +89,23 @@ Results go to `runs/<date>-<label>/`. Pull requests into `main` run the same
 `<!--app-html-->`.
 
 - **Build:** `scripts/prerender.mjs` writes `dist/<route>/index.html` and
-  `dist/404.html`. It also generates `sitemap.xml`, `llms.txt`, `robots.txt` and
-  `CNAME` from the same data, and prints any TODOs.
+  `dist/404.html`. It adds the content security policy to every page, generates
+  `sitemap.xml`, `llms.txt`, `robots.txt` and `CNAME` from the same data, and
+  prints any TODOs.
 - **Dev:** the `render-in-dev` plugin in `vite.config.ts` runs the same function
   per request. Dev and prod HTML are identical. Editing a TSX file reloads the
   page, since there is no client component to hot-swap.
 
 The browser gets HTML, CSS, fonts and `src/client/main.ts`, about 2 kB gzip of
 plain TypeScript: the theme toggle, the nav's current-section marker, and a fix
-that stops a clicked new-tab link keeping its focus ring. Three more pieces load
-on demand, about 2 kB together:
-- **The CandidLens explainer** (`src/client/explainer.ts`), only on pages that
-  carry it.
-- **The films** (`src/client/films.ts`), only on case pages with a film.
-- **The motion layer** (`src/client/motion/`: reveals and card previews), after
-  first paint, only when `<html data-motion="on">`.
+that stops a clicked new-tab link keeping its focus ring. The rest loads after
+first paint, only on pages that need it, about 4 kB together:
+- **The lens** (`lens.ts`): the hero and the project tiles.
+- **Check me** (`check.ts`), **the skills stack** (`skills.ts`) and **the footer**
+  (`footer.ts`: copy email, "Your visit").
+- **The CandidLens explainer** (`explainer.ts`) and **the films** (`films.ts`).
+- **The motion layer** (`src/client/motion/`): draws the case pages' diagram, only
+  when `<html data-motion="on">`.
 
 Interactive behaviour goes in `src/client/` as small enhancers keyed on `data-*`
 attributes. Pages must work fully without them. If something ever needs real
@@ -112,28 +119,64 @@ in Node.
 
 ```
 src/data/          all content; editing these needs no markup changes
-                   (media.ts = project posters and films; education.ts = schools)
+                   (claims.ts = "Check me"; skills.ts = the stack; media.ts = posters and films)
 src/pages/         HomePage, CaseStudyPage, NotFoundPage, RedirectPage
 src/components/    sections plus Nav, ProfileLinks, SectionShell, Poster, CaseMedia, Diagram, LinkRow, TodoMark, Icons
-src/client/        the only browser JS: main, theme, active-section, explainer, films
-src/client/motion/ the motion layer: boot, reveals, work-preview
+src/client/        the only browser JS: main, theme, active-section, lens, check, skills, footer, explainer, films
+src/client/motion/ boot, reveals (the diagram)
 src/lib/           head.ts (per-page meta), todo.ts (placeholder mechanism)
-src/styles/        globals.css (tokens) + fonts.css (@font-face + fallbacks) + motion.css
-scripts/           prerender, check-budgets, gen-og, gen-assets, gen-media, candidlens-sample.mts
+src/styles/        globals.css (tokens), fonts.css, tones.css (coloured grounds), lens.css, tiles.css,
+                   check.css, stack.css, footer.css, motion.css, print.css
+scripts/           prerender, check-budgets, check-links, gen-og, gen-assets, gen-media, candidlens-sample.mts
 public/            site.webmanifest, favicons, og/*.png, media/<slug>/ (generated); robots.txt and CNAME come from the prerender
 index.html         the template: static head tags, inline head script, markers
-docs/              brief, audit, strategy, v4 plan and report, contrast table, mockups, screenshots, media-src (captures)
+docs/              brief, audit, strategy, plans and reports, contrast table, mockups, media-src (captures)
 ```
 
 **Content changes belong in `src/data/*.ts`.** That split is the point of the
 architecture: copy, projects, case studies and education are data, not JSX.
 
-The home page order is hero, About, Projects (the five case studies as cards, the first one wide,
-then "More projects"), Experience, Education, Skills, then the footer, which is
-also the page's `#contact`. The ids live in `src/data/sections.ts`; Projects
+The home page order is hero, proof sentence, About, Projects (five tiles, then
+"More projects"), Check me, Skills, Experience, Education, then the footer, which
+is also the page's `#contact`. The ids live in `src/data/sections.ts`; Projects
 keeps the id `work` so old `/#work` links still land.
 
 ## Conventions
+
+### Checked at build time
+
+Content that points at other content is checked when the site is built, so a page
+can't contradict itself. The build stops if:
+- a claim's quote in `claims.ts` is no longer, word for word, on the page it links to
+- a tile's step ids in `caseStudies.ts` (`tile.steps`) aren't in that study's diagram
+- a tool in `skills.ts` points at a project or employer that isn't on the site
+- a CandidLens quote isn't at its offsets
+
+`skills.ts` lists a project under a tool only where a real line of its public code
+uses it. Check the code before adding one; a README mention isn't enough. PyTorch
+and SSE have no place listed until the owner says where he used them.
+
+### The lens
+
+A second layer sits exactly over the first and shows how it's made: the tools
+behind the headline's words, and the main steps of a project's own architecture
+under its screenshot. `lens.ts` moves `--x`, `--y` and `--r`; `lens.css` cuts the
+circle.
+- The inside layer has `pointer-events: none`. Without it, it swallows every click
+  on the links and buttons below. In the hero the lens also goes home when the
+  pointer nears the buttons.
+- "See inside" is the keyboard and touch way in. It also takes `aria-hidden` off
+  the layer.
+- Nothing inside `.lens-inside` may transition. The reduced-motion rule in
+  `globals.css` gives every element a near-zero transition, which would leave the
+  lens a few frames behind itself.
+
+### Check me, and "Your visit"
+
+All seven claims, with answers and sources, are in the HTML. `check.css` folds them
+away under `html.js`; if the script can't load, `main.ts` sets `data-check="open"`
+and the plain list comes back. The footer counts projects opened and claims
+checked from `visit` events, in memory only. It must never be stored or sent.
 
 ### The CandidLens explainer
 
@@ -166,73 +209,60 @@ prerender then keeps the old URL as a redirect page (`RedirectPage.tsx`, a
 redirects), and the case page says "Formerly …". Rename `public/media/<slug>/`
 (`npm run gen:media -- <slug>` rebuilds one project) and rerun `npm run gen:og`.
 Keep numbers measured before the rename under the name they were measured with.
+A project's name also appears in `skills.ts` and `claims.ts`; the build says so if
+one is missed.
 
-### Design tokens (v4 "Readable")
+### Design tokens (v5 "Monsoon")
 
 Colours are CSS custom properties in `src/styles/globals.css`, bridged to Tailwind
-through `@theme inline`. Use the semantic utilities (`bg-bg-elev`,
-`text-fg-muted`, `border-border`, `stroke-mark`, `fill-wash`), never raw hex in
-components.
+through `@theme inline`. Use the semantic utilities (`bg-field`, `bg-bg-2`,
+`text-fg-muted`, `stroke-mark`), never raw hex in components.
 
-- **Palette (A, "paper and signal orange"):** warm paper (`bg` #faf8f3), warm ink
-  (`fg` #171412) and one orange (`accent` #b4410c for text, `mark` #e85d14 for
-  lines). Dark is the same palette inverted, behind the toggle. No grain, no
-  gradients.
+- **Palette:** white paper, deep green ink (`fg` #06302a), a mint `field` (#97e0b2)
+  for the header, hero and footer, kokum (`accent` #b5124f, `mark` #cc1c5e) for
+  underlines, key words and measured values, and a pink `wash` (#ffc6da) behind
+  evidence.
+- **Tones** (`tones.css`): `<… className="tone" data-tone="deep|pink|tint|mint|leaf|pop">`
+  sets a ground and redefines the text tokens inside it, so links, buttons and
+  meta text follow. A project's tone is `tile.tone` in its case study: the same one
+  colours its tile, the top of its page, the "Next case study" band and its share
+  card.
+- **Dark theme:** deep greens, and the lens inverts, so its inside is the light mint.
 - **Type tokens:**
-  - `text-display`: the hero's role, the largest text on the page (40–68px)
-  - `text-title`: case-study h1s (36–60px)
-  - `text-h2`: section headings (28–36px)
-  - `text-work`: project names on the cards (24–28px)
-  - `text-name`: roles, schools, skill labels (20–22px)
-  - `text-section`, `text-h3`, `text-lede`
-  - `.u-meta`: 14px sans metadata (dates, counts, tags)
-  - `.u-label`: a 14px medium label; no brackets, no capitals
-- **Contrast:** every text pair in use clears WCAG AA (4.5:1) in both themes, and
-  the non-text marks clear 3:1. The measured table is `docs/CONTRAST.md`. If you
-  change a token, re-measure from computed styles in the browser (claude-work
-  `v4contrast.mjs`). On the evidence wash use `fg` or `fg-muted` only.
-- **Smallest text:** 14px (`.u-meta`). The diagram's SVG labels render at 13px
-  from 1280px, where the SVG shows.
+  - `.hero__title`: the role, across the container's full width, the largest text
+  - `text-title`: case-study h1s (44–88px)
+  - `text-h2`: section headings (32–56px)
+  - `text-work`, `text-name`, `text-section`, `text-h3`, `text-lede`
+  - `.u-meta`: 15px metadata (dates, counts, link rows)
+- **Contrast:** every text pair clears WCAG AA in both themes, and marks clear 3:1.
+  The measured table is `docs/CONTRAST.md`. After changing a colour, re-measure from
+  computed styles. On `field`, use `fg` or `fg-muted`, never `fg-subtle`.
+- **Smallest text:** 15px, except code-like text (13px) and the diagram's SVG labels
+  (13px, from 1280px, where the SVG shows).
 
-**Orange marks evidence, and lights up on interaction.** It's allowed for:
-- **Evidence:**
-  - the evidence wash and underline (`.u-evidence`)
-  - link underlines (`.u-link`)
-  - the active-nav underline
-  - the diagram's trust path
-  - each project's trust pattern line
-  - measured metric values (a number on the page is evidence too)
-- **Feedback:**
-  - the primary button's hover fill and glow
-  - the focus ring (`ring`)
-  - the reading-progress hairline
+**Buttons** (`.u-btn`, `.u-btn--ghost`, `.u-btn--small`) are solid keys that lift on
+hover. **Sections for reading** (About, Experience, Education, the case pages'
+bodies) stay on white with 2px ink lines and no boxes.
 
-Nothing else. Use no orange fills except the evidence wash (≤ 30% opacity) and the
-button hover. The primary button (`.u-btn`) is an ink pill: `fg` fill and `bg`
-text, with `.u-btn--ghost` as its outlined twin. On hover it takes the `accent`
-fill (not `mark`, so its text keeps AA) and the `glow`.
-
-**Headings:** Instrument Sans at normal width, weight 600. The accent clause is
-Instrument Serif Italic (`.u-accent`): the footer's "interesting problems." and
-the 404's "no evidence".
+**Headings:** Anek Latin, weight 700, and 800 for the hero and the footer.
 
 **Diagram grammar** (`Diagram.tsx`, typed specs in `caseStudies.ts`): dashed = LLM
-step, solid = deterministic code, pill = data, orange = the trust path. The SVG
-shows from 1280px, where its smallest label renders at 13px. Below that, the same
-nodes render as a stacked list.
+step, solid = deterministic code, pill = data, pink = the trust path. The tiles'
+"See inside" uses the same grammar. The SVG shows from 1280px, where its smallest
+label renders at 13px. Below that, the same nodes render as a stacked list.
 
 ### Header and profile links
 
-The sticky header (`Nav.tsx`) never hides. From 640px it carries Projects,
-Experience and About; it always carries GitHub and LinkedIn as round icon
-buttons (`.u-icon-btn`) and the resume as an outlined pill (`.u-pill-link` /
-`.u-pill`), from `ProfileLinks.tsx`. Each draws its focus ring on its own shape,
-not on the 44px tap target. The theme toggle sits in the header from 640px and in
-the footer below that, because the header has to fit in 320px.
+The sticky header (`Nav.tsx`) never hides: the name on the left, every link on the
+right (the owner's layout). From 640px it carries Projects, Skills and Experience.
+GitHub and LinkedIn are words from 860px and round icon buttons below that
+(`.u-icon-btn--word`), and the resume is an outlined pill. The theme toggle sits in
+the header from 640px and in the footer below that, because the header has to fit
+in 320px.
 
 ### Theme
 
-**Light is the default, whatever the OS says** (v4). The dark theme applies only
+**Light is the default, whatever the OS says.** The dark theme applies only
 when the visitor chooses it with the toggle: the inline head script reads
 `localStorage.theme` and sets `data-theme`. `src/client/theme.ts` writes storage
 **only on click**. The toggle is a pressed/unpressed "Dark theme" button and stays
@@ -248,27 +278,21 @@ first paint, from the OS setting only: `prefers-reduced-motion` means paused.
 `main.ts` follows the setting if it changes while the page is open. There is no
 site-wide motion toggle.
 
-How the pieces fit:
-- **Reveals** (`motion/reveals.ts` + `motion.css`): `[data-reveal]` blocks and
-  `[data-split]` headings rise and fade once; `[data-wipe]` media frames open
-  upward; `svg[data-diagram]` nodes pop in, then the edges draw
-  (`pathLength=1`), each arrowhead returning as its line lands. Only elements
-  below the fold get `.is-pending`, and only while transitions are switched off,
-  so nothing animates out first.
-- **Card previews** (`motion/work-preview.ts`): with a mouse, hovering a project
-  card plays its moving preview inside the card's own poster frame.
-- **Films** (`src/client/films.ts`, not in the motion layer): each case page's
-  "In the product" film has its own **Pause film / Play film** button (WCAG
-  2.2.2). A playing film runs only while on screen: the animated WebP fades over
-  the still that carries the real alt text, and is removed when it scrolls away.
-  Films start playing when motion is on and data saver is off; otherwise they
-  start paused and the visitor can play one.
-- **Page transitions:** cross-document View Transitions. A project's name (`.vt`
-  + `vt(slug)` from `src/lib/view-transition.ts`, on an inline-block) morphs from
-  its card, the 404 list or the "Next case study" card into the case-study title.
-  Names apply only under `html[data-motion='on']`.
-- **Evidence marks** in the explainer (`.evidence-mark`) sweep their wash in as a
-  criterion is chosen. This is CSS, and the final state is the same without it.
+**Most motion answers the visitor.** There are no scroll fade-ups: v5 removed them.
+- **The lens** follows the pointer, eased. With motion paused it jumps instead, so
+  it works for everyone. Its one entrance is a roll across the headline.
+- **Check me:** the stamp lands and the evidence wash sweeps in (CSS).
+- **The diagram** on case pages: nodes pop in, then the edges draw
+  (`pathLength=1`), each arrowhead returning as its line lands. Only a diagram
+  below the fold gets `.is-pending`.
+- **Films** (`films.ts`): each case page's "In the product" film has its own
+  **Pause film / Play film** button (WCAG 2.2.2). It runs only while on screen, over
+  the still that carries the real alt text. Films start playing when motion is on
+  and data saver is off.
+- **Page transitions:** cross-document View Transitions. A project's name (`.vt` +
+  `vt(slug)`, on an inline-block) morphs from its tile, the 404 list or the "Next
+  case study" band into the case-study title.
+- **Evidence marks** in the explainer sweep their wash in as a criterion is chosen.
 - **No count-ups:** metric values are evidence, so they never animate through
   numbers that weren't measured.
 
@@ -278,21 +302,21 @@ collapses every transition and animation.
 
 ### Fonts
 
-`src/styles/fonts.css` declares the faces by hand, latin subset only, 117 KiB in
+`src/styles/fonts.css` declares the faces by hand, latin subset only, 83 KiB in
 total (budget 130):
-- **Instrument Sans** (the wdth file, weight 400–700; 57 KB): text and headings.
-- **Instrument Serif Italic** (22 KB): the accent clause.
-- **JetBrains Mono** (40 KB): code-like text only (the explainer, the diagram).
-  A page downloads only the faces it renders, so the home page needs no mono.
+- **Anek Latin** (Ek Type, the weight-only file, 100–800; 45 KB): all text.
+- **JetBrains Mono** (40 KB): code-like text only (the explainer, the diagram). The
+  home page doesn't download it.
 
 Don't import the Fontsource index CSS: it ships subsets this site never renders.
 The latin range has no arrow glyphs, so arrows are SVG (`Icons.tsx`).
 
 Each face has a metric-matched local fallback (`size-adjust`, `ascent-override`)
-measured in Chrome on 2026-10-16, so the swap causes no layout shift.
-
-`vite.config.ts` preloads Instrument Sans, the face of the hero's `<h1>` (the LCP
-element). It has to be a plugin because Vite content-hashes font filenames.
+measured in Chrome, so the swap moves nothing. Anek has one per weight in use: a new
+weight needs its own (`fallback.mjs` measures it, `cls-slowfont.mjs` shows the shift
+with a font that arrives late). `vite.config.ts` preloads
+Anek Latin, the face of the hero's `<h1>`. It has to be a plugin because Vite
+content-hashes font filenames.
 
 ### SEO and sharing
 
@@ -302,10 +326,18 @@ element). It has to be a plugin because Vite content-hashes font filenames.
   ProfilePage on the home page; SoftwareSourceCode or SoftwareApplication plus a
   BreadcrumbList on each case study. Structured data repeats only what the page
   says, with no ratings and no counts.
-- **Share cards:** the copy is `ogCards` in the entry. After changing a title,
-  run `npm run gen:og` and commit the PNGs.
+- **Share cards:** the copy is `ogCards` in the entry. After changing a title, a
+  tone or a poster, run `npm run gen:og` and commit the PNGs.
+- **The proof sentence** under the hero (`proof` in `profile.ts`) holds two measured
+  figures. Update the figure, its link and the dates together.
 - The hero's `<h1>` reads "Abhay Yemekar, Full-stack AI Engineer": the name is a
   screen-reader-only span, because the header already shows it.
+
+### Print
+
+`print.css` turns every page into ink on white from either theme, puts the name at
+the top, drops the controls and opens every claim. Check it with `print.mjs` after
+adding a section: a new coloured ground needs its tokens reset there.
 
 ### Accessibility
 
@@ -338,15 +370,19 @@ These are the owner's rules, not preferences.
   command. When he explicitly asks you to push, run it in his Terminal panel,
   never in a background shell, so any SSH passphrase prompt reaches him. A push
   to `main` deploys the live site, so larger changes go through a PR into `main`
-  (v3 shipped through PR #1 from `redesign/cinematic`, v4 through a PR from
-  `redesign/v4-readable`).
+  (v3 through PR #1, v4 through PR #2, v5 from `redesign/v5-lens`).
 - **No AI attribution in commits or PRs:** no `Co-Authored-By` trailer and no
   "Generated with" line.
 - Git identity is set with `--local` only, never `--global`.
 - The remote uses the `github-personal` SSH alias, never plain `github.com`. The
   default host resolves to a work identity on this machine.
 - No invented projects or metrics. Numbers on the site are measured or absent.
-- No analytics or tracking.
+- No analytics or tracking. The footer's privacy note says "No cookies, no
+  analytics, no forms", and the content security policy (`scripts/prerender.mjs`)
+  lets pages load only this site's own files. Adding analytics, a form, an embed or
+  a third-party font means changing both, and looking at consent again.
+- **The owner's photo:** only the crop in `docs/media-src/portrait.jpg`, with its
+  metadata removed, may be in the repo. Never alter his face.
 - `profile.resumeUrl` points at `public/resume.pdf`, Abhay's own resume. Set it back
   to `null` if the file is removed, so the link can never 404. Don't generate or
   edit the resume's content.
@@ -375,5 +411,10 @@ prerender derives the canonical URLs, sitemap, `robots.txt`, `llms.txt` and
 3. Run `npm run gen:og`.
 
 Pull requests into `main` run `.github/workflows/check.yml`: the same
-`npm ci` → `npm run build` gate, with no deploy. Big changes (the v3 and v4
-redesigns) go through a draft PR and ship by merging it.
+`npm ci` → `npm run build` gate, with no deploy. Big changes (each redesign) go
+through a PR and ship by merging it.
+
+`.github/workflows/links.yml` runs `npm run check:links` on the live site every
+Monday and fails if a link is dead. GitHub pauses schedules after 60 days without a
+commit; the Actions tab turns it back on. A 429 from ForecastGPT's host means its
+free server is asleep and has been asked too often, not that it's gone.

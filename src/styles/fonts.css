@@ -47,13 +47,59 @@
  * Tuned for fonts on Windows, macOS and iOS. Android falls through to its
  * defaults.
  */
+/*
+ * One face per weight in use. Anek widens as it gets bolder and Arial has only
+ * two weights, so a single pair of numbers left the weights in between off by up to
+ * 5%: enough to wrap a line differently and move the page when the font arrived.
+ * Regular Arial stands in up to 500, bold from 550. Measured over the site's own text.
+ */
 @font-face {
   font-family: 'Anek Latin Fallback';
   font-weight: 400;
   src: local('Arial');
-  size-adjust: 92.76%;
-  ascent-override: 97.03%;
-  descent-override: 21.56%;
+  size-adjust: 92.56%;
+  ascent-override: 97.24%;
+  descent-override: 21.61%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 500;
+  src: local('Arial');
+  size-adjust: 93.57%;
+  ascent-override: 96.18%;
+  descent-override: 21.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 550;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 88.43%;
+  ascent-override: 101.77%;
+  descent-override: 22.62%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 89.49%;
+  ascent-override: 100.57%;
+  descent-override: 22.35%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 650;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 90.39%;
+  ascent-override: 99.57%;
+  descent-override: 22.13%;
   line-gap-override: 0%;
 }
 
@@ -61,9 +107,19 @@
   font-family: 'Anek Latin Fallback';
   font-weight: 700;
   src: local('Arial Bold'), local('Arial-BoldMT');
-  size-adjust: 91.22%;
-  ascent-override: 98.66%;
-  descent-override: 21.92%;
+  size-adjust: 90.76%;
+  ascent-override: 99.16%;
+  descent-override: 22.04%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  font-weight: 800;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 92.46%;
+  ascent-override: 97.33%;
+  descent-override: 21.63%;
   line-gap-override: 0%;
 }
 

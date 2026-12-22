@@ -14,6 +14,7 @@
  *
  * Plain Node and fs, so it runs the same on Windows and on the Linux CI runner.
  */
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -21,10 +22,41 @@ import { pathToFileURL } from 'node:url'
 const root = resolve(import.meta.dirname, '..')
 const dist = join(root, 'dist')
 const ssrDir = join(root, 'dist-ssr')
-const template = readFileSync(join(dist, 'index.html'), 'utf8')
+const template = withPolicy(readFileSync(join(dist, 'index.html'), 'utf8'))
 const entry = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 const SITE = entry.siteUrl
 const host = new URL(SITE).host
+
+/**
+ * Adds the content security policy: the browser runs only this site's own
+ * scripts and the one inline script in the template, named by its hash, and
+ * loads nothing from anywhere else. A <meta> tag, because GitHub Pages can't
+ * send headers. It's added here and not in index.html because the dev server
+ * injects scripts of its own.
+ *
+ * style-src-attr allows style="" attributes (the lens labels' positions, the
+ * view-transition names). JSON-LD blocks are data, not scripts, so they need
+ * no hash.
+ */
+function withPolicy(html) {
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => `'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`)
+  if (inline.length !== 1) throw new Error(`Expected one inline script in the template, found ${inline.length}`)
+  const policy = [
+    "default-src 'none'",
+    `script-src 'self' ${inline.join(' ')}`,
+    "style-src 'self'",
+    "style-src-attr 'unsafe-inline'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "manifest-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ')
+  const charset = '<meta charset="UTF-8" />'
+  if (!html.includes(charset)) throw new Error('The template has no charset tag to put the policy after')
+  return html.replace(charset, `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
+}
 
 for (const page of entry.pages) {
   const html = await entry.renderPage(page.path, template)

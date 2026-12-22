@@ -1,9 +1,8 @@
 # v5 plan: a page you can see inside
 
 Written on 2026-12-22 and updated the same day with the owner's choices.
-Status: **phases 1 to 4 are committed on `redesign/v5-lens`; phase 5 is built and
-waits for the owner's OK**.
-The live site hasn't changed.
+Status: **all six phases are built on `redesign/v5-lens`**. It goes live when the
+owner merges its pull request into `main`.
 
 - Working mockup: [`mockups/v5/index.html`](mockups/v5/index.html). The bar at the
   bottom switches the skills version, the suggested additions and the motion.
@@ -241,8 +240,27 @@ The page is about 11 screens long on a laptop (thoufik.space is 8, islamalsoulta
 | Page transitions | Run with animations on, and stay off without them |
 | Lighthouse, phone, one run each | Home 99, CandidLens 99, PyTurbo 100; 100 in the other three categories |
 
-## Left for phase 6
+## Phase 6 results (2026-12-22)
 
-Lighthouse on every page, the contrast table, a link check that runs weekly, a
-content security policy, `CLAUDE.md` and `README.md`, then a pull request into
-`main`. Merging it puts v5 live, so that waits for the owner's word.
+- **Content security policy** on every page, written by the prerender: only the
+  site's own scripts run, and nothing loads from anywhere else.
+- **Weekly link check:** every page, anchor and outside link on the live site, each
+  Monday. It starts once this is on `main`.
+- **Docs:** `CLAUDE.md`, `README.md` and [the contrast table](CONTRAST.md) describe v5.
+
+| Check | Result |
+|---|---|
+| Lighthouse, phone, median of 3 on six pages | 99–100 / 100 / 100 / 100 |
+| Lighthouse, desktop, median of 3 on six pages | 100 / 100 / 100 / 100 |
+| LCP on phones; CLS | 1.66–1.81 s; 0, and 0.018 at worst with a font that arrives 1.5 s late (it was 0.16 before each weight got its own matched fallback) |
+| Lowest text contrast | 5.04:1 in light, 5.52:1 in dark |
+| Security policy, eight addresses in both themes, every button pressed | 0 violations; an injected script and an outside image are both refused |
+| Links | 93 checked, none broken. Four can't be checked by a script |
+| Text of the v4 site | All still there, except the skill cards' one-line descriptions, the "Projects /" trail and "No tracking", which the privacy note replaces |
+
+## After launch
+
+- The owner's new resume, a work result he may share, and recommendations.
+- Where PyTorch and SSE were used, for the Skills section.
+- Writing: two or three articles drafted from the case studies, then an RSS feed.
+- Google Search Console, which needs his sign-in.

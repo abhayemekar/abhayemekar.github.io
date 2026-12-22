@@ -1,5 +1,9 @@
 # What a portfolio can have, and what ours should
 
+> All 13 items under "Add" are built in v5, and so is the photo and the line about
+> life outside work. PyTorch and SSE still need a place; Hugging Face and LangGraph
+> have theirs.
+
 Written on 2026-12-22 for the v5 plan. Each item has one verdict: **have**,
 **add**, **needs you**, **later** or **no**.
 
