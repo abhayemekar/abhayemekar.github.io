@@ -1,8 +1,4 @@
-/*
- * The project tiles (docs/V5-PLAN.md, phase 2). Each tile has a tone: it sets
- * the ground and redefines the text tokens inside it, so every shared piece
- * (links, buttons, meta text) follows along. All pairs clear AA in both themes.
- */
+/* The project tiles (docs/V5-PLAN.md, phase 2). Their colours are in tones.css. */
 .tiles {
   display: grid;
   gap: clamp(1rem, 1.8vw, 1.5rem);
@@ -16,68 +12,7 @@
   flex-direction: column;
   padding: clamp(1rem, 1.6vw, 1.5rem);
   border-radius: 24px;
-  background-color: var(--tile);
-  color: var(--color-fg);
   scroll-margin-top: 5rem;
-}
-
-.tile[data-tone='deep'] {
-  --tile: #06302a;
-  --color-fg: #dcf7e5;
-  --color-fg-muted: #a8ccbc;
-  --color-fg-subtle: #a8ccbc;
-  --color-mark: #ff9cc2;
-  --color-ring: #dcf7e5;
-  --color-bg: #06302a;
-}
-
-.tile[data-tone='pink'] {
-  --tile: #ffc6da;
-  --color-fg-subtle: #3b5c55;
-  --color-mark: #b5124f;
-}
-
-.tile[data-tone='tint'] {
-  --tile: var(--color-bg-2);
-  --color-fg-subtle: var(--color-fg-muted);
-}
-
-/* The same in both themes: bright grounds with their own text. */
-.tile[data-tone='mint'] {
-  --tile: #97e0b2;
-  --color-fg: #06302a;
-  --color-fg-muted: #2c4d46;
-  --color-fg-subtle: #2c4d46;
-  --color-mark: #b5124f;
-  --color-ring: #06302a;
-  --color-bg: #97e0b2;
-}
-
-.tile[data-tone='pop'] {
-  --tile: #b5124f;
-  --color-fg: #ffffff;
-  --color-fg-muted: #ffe3ec;
-  --color-fg-subtle: #ffe3ec;
-  --color-mark: #ffc6da;
-  --color-ring: #ffffff;
-  --color-bg: #b5124f;
-}
-
-:root[data-theme='dark'] .tile[data-tone='deep'] {
-  --tile: #0b332c;
-}
-
-:root[data-theme='dark'] .tile[data-tone='pink'] {
-  --tile: #5b2a41;
-  --color-fg: #ffe9f1;
-  --color-fg-muted: #ecc6d5;
-  --color-fg-subtle: #ecc6d5;
-  --color-mark: #ff9cc2;
-  --color-ring: #ffe9f1;
-}
-
-:root[data-theme='dark'] .tile[data-tone='tint'] {
-  --tile: #0f4239;
 }
 
 @media (min-width: 900px) {

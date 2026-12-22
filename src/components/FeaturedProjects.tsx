@@ -27,7 +27,7 @@ function Tile({ study, eager }: { study: CaseStudy; eager: boolean }) {
   const insideId = `inside-${study.slug}`
 
   return (
-    <li id={study.slug} aria-labelledby={`project-${study.slug}`} className="tile" data-tone={study.tile.tone} data-tile>
+    <li id={study.slug} aria-labelledby={`project-${study.slug}`} className="tile tone" data-tone={study.tile.tone} data-tile>
       <div className="tile__frame" data-lens-frame>
         {/* The name below is the tile's real link; this one only widens the target for pointers. */}
         <a href={href} tabIndex={-1} aria-hidden="true" className="tile__shot">

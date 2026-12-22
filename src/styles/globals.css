@@ -2,7 +2,10 @@
 @import './fonts.css';
 @import './motion.css';
 @import './lens.css';
+@import './tones.css';
 @import './tiles.css';
+@import './check.css';
+@import './stack.css';
 
 /*
  * v5 tokens: "Monsoon" (docs/V5-PLAN.md). Mint ground for the header and hero,
@@ -10,7 +13,7 @@
  *
  * - field: the coloured ground. Text on it is fg or fg-muted, never fg-subtle.
  * - inside / on-inside / line / on-line: what the lens shows (src/styles/lens.css).
- * - The project tiles redefine the text tokens for their own grounds (tiles.css).
+ * - Coloured grounds redefine the text tokens for themselves (tones.css, check.css).
  *
  * Light is the default. The dark version sits behind the toggle
  * (data-theme="dark"); there the lens inverts, so inside is the light mint.
@@ -297,6 +300,52 @@
     background-color: color-mix(in srgb, var(--color-fg) 8%, transparent);
   }
 
+  /*
+   * The same button with its name: an icon on small screens (the name stays for
+   * screen readers), and from 860px the plain word, like the section links.
+   */
+  .u-icon-btn--word > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 860px) {
+    .u-icon-btn--word {
+      display: inline-flex;
+      width: auto;
+      padding-inline: 0.75rem;
+      text-decoration: none;
+      text-underline-offset: 0.4em;
+      text-decoration-thickness: 2px;
+    }
+
+    .u-icon-btn--word > svg,
+    .u-icon-btn--word::before {
+      display: none;
+    }
+
+    .u-icon-btn--word > span {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+
+    .u-icon-btn--word:hover {
+      text-decoration-line: underline;
+    }
+
+    .u-icon-btn.u-icon-btn--word:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: -2px;
+    }
+  }
+
   /* An outlined pill inside a 44px tap target: the link is the target, the inner span the pill. */
   .u-pill-link {
     display: inline-flex;
@@ -323,6 +372,10 @@
     @media (max-width: 639px) {
       padding-inline: 0.625rem;
       font-size: var(--text-meta);
+    }
+
+    @media (max-width: 359px) {
+      padding-inline: 0.5rem;
     }
 
     transition:

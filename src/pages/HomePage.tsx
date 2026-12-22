@@ -1,4 +1,5 @@
 import { About } from '../components/About'
+import { CheckMe } from '../components/CheckMe'
 import { Education } from '../components/Education'
 import { Experience } from '../components/Experience'
 import { FeaturedProjects } from '../components/FeaturedProjects'
@@ -20,9 +21,10 @@ export function HomePage() {
         <Proof />
         <About />
         <FeaturedProjects />
+        <CheckMe />
+        <Skills />
         <Experience />
         <Education />
-        <Skills />
       </main>
       <Footer page="home" />
     </>

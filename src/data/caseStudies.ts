@@ -81,7 +81,7 @@ export type CaseStudy = {
   /** The engineering pattern in a few words, e.g. "Model output as untrusted input". */
   pattern: string
   /**
-   * The home page tile: its ground (src/styles/tiles.css), and the ids of the
+   * The home page tile: its ground (src/styles/tones.css), and the ids of the
    * diagram nodes that "See inside" shows, in the order the data takes. They are
    * the main steps, not all of them; the case page has the whole diagram.
    */

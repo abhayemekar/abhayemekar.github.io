@@ -1,96 +1,144 @@
-export type Capability = {
-  /** What I can do, not a tool name. */
-  label: string
-  /** One sentence on how, specific enough to check against the proof. */
-  does: string
-  tools: string[]
-  /** Where it's demonstrated. Every capability links to at least one. */
-  proof: { label: string; href: string }[]
+import { caseStudies } from './caseStudies'
+import { experience } from './experience'
+import { secondaryProjects } from './projects'
+
+export type Tool = {
+  name: string
+  /** Where it was used: names of projects or employers on this site, each checked below. */
+  in?: string[]
+  /** For a tool used somewhere this site can't link to. */
+  note?: string
 }
 
+export type Layer = { name: string; tone: 'pink' | 'leaf' | 'pop' | 'deep' | 'tint' | 'mint'; tools: Tool[] }
+
+/** Every place a tool can point at, by name. */
+export const places: Record<string, string> = {
+  ...Object.fromEntries(caseStudies.map((study) => [study.name, `/work/${study.slug}/`])),
+  ...Object.fromEntries(secondaryProjects.map((project) => [project.name, project.href])),
+  ...Object.fromEntries(experience.map((job) => [job.company, '#experience'])),
+}
+
+const CANDID = 'CandidLens'
+const SEARCH = 'SearchScribe AI Studio'
+const FORECAST = 'ForecastGPT'
+const YDIRECT = 'yDirect'
+const PYTURBO = 'PyTurbo'
+const WRITE = 'WriteRight'
+const REFLEX = 'REFLEX-AI'
+const NEWS = 'News-to-Video Generator'
+const CRICKET = 'CricketStat Pro'
+const LOGIN = 'AI-Powered 3-Factor Login'
+const ELXSI = 'Tata Elxsi'
+
 /**
- * Grouped by capability, with no percentages (docs/STRATEGY.md §3). The six
- * groups and their tools follow the Skills section of Abhay's resume and the
- * capabilities in his GitHub profile (content.toml), as of 2026-12-09, so the
- * three say the same thing. Each card's "Used in" links show the group at work
- * in a project on this site or on GitHub.
+ * Skills as the layers of one app, top to bottom, with no percentages. The
+ * tools follow Abhay's resume and GitHub profile.
+ *
+ * `in` was checked against the code of the public repositories on 2026-12-22: a
+ * project is listed only where a real line of it uses the tool. Tata Elxsi
+ * follows the Experience entry. Four tools aren't in the public code: he used
+ * Hugging Face for self-learning and LangGraph at work, and PyTorch and SSE stay
+ * without a place until he says where.
  */
-export const capabilities: Capability[] = [
+export const layers: Layer[] = [
   {
-    label: 'LLM apps & agents',
-    does: 'Agents and RAG that cite their sources, schema-checked output behind a provider layer that swaps models, and evals that measure bias.',
+    name: 'Frontend',
+    tone: 'pink',
     tools: [
-      'Claude',
-      'OpenAI',
-      'Gemini',
-      'Ollama',
-      'Hugging Face',
-      'LangChain',
-      'LangGraph',
-      'RAG',
-      'FAISS · pgvector',
-      'Structured outputs',
-      'Model routing & failover',
-      'Evals',
-      'Langfuse',
-      'Prompt engineering',
-    ],
-    proof: [
-      { label: 'CandidLens', href: '/work/candidlens/' },
-      { label: 'ForecastGPT', href: '/work/forecastgpt/' },
-      { label: 'REFLEX-AI', href: 'https://github.com/abhay-yemekar/reflex-ai' },
+      { name: 'TypeScript', in: [CANDID, SEARCH, PYTURBO] },
+      { name: 'JavaScript', in: [YDIRECT, WRITE] },
+      { name: 'React', in: [CANDID, SEARCH] },
+      { name: 'Next.js', in: [CANDID, SEARCH] },
+      { name: 'Tailwind CSS', in: [CANDID, SEARCH] },
+      { name: 'Vite', in: [PYTURBO] },
+      { name: 'WebAssembly', in: [PYTURBO] },
+      { name: 'Chrome extensions (MV3)', in: [YDIRECT, WRITE] },
     ],
   },
   {
-    label: 'Backend & APIs',
-    does: 'Typed APIs with OpenAPI contracts, job queues, and auth with rotating refresh tokens.',
-    tools: ['Python', 'FastAPI', 'Flask', 'Node.js', 'Hono', 'SQLAlchemy', 'OpenAPI', 'JWT', 'REST · SSE'],
-    proof: [
-      { label: 'SearchScribe', href: '/work/searchscribe/' },
-      { label: 'ForecastGPT', href: '/work/forecastgpt/' },
-      { label: 'CandidLens', href: '/work/candidlens/' },
+    name: 'Backend',
+    tone: 'leaf',
+    tools: [
+      { name: 'Python', in: [SEARCH, FORECAST, REFLEX, CRICKET, LOGIN, ELXSI] },
+      { name: 'FastAPI', in: [SEARCH, FORECAST, ELXSI] },
+      { name: 'Flask', in: [NEWS] },
+      { name: 'Node.js', in: [CANDID, WRITE] },
+      { name: 'Hono', in: [CANDID] },
+      { name: 'SQLAlchemy', in: [SEARCH, FORECAST] },
+      { name: 'OpenAPI', in: [CANDID] },
+      { name: 'JWT', in: [SEARCH, FORECAST] },
+      { name: 'REST', in: [SEARCH, FORECAST] },
+      { name: 'SSE' },
     ],
   },
   {
-    label: 'Data & storage',
-    does: 'Postgres with pgvector, MySQL with Redis job queues, and Firebase behind server-side rules.',
-    tools: ['PostgreSQL', 'MySQL', 'Redis', 'Firebase', 'Drizzle', 'Neon', 'Supabase'],
-    proof: [
-      { label: 'CandidLens', href: '/work/candidlens/' },
-      { label: 'ForecastGPT', href: '/work/forecastgpt/' },
-      { label: 'yDirect', href: '/work/ydirect/' },
+    name: 'AI and agents',
+    tone: 'pop',
+    tools: [
+      { name: 'RAG', in: [FORECAST, ELXSI] },
+      { name: 'Claude', in: [CANDID, FORECAST] },
+      { name: 'OpenAI', in: [CANDID, FORECAST] },
+      { name: 'Gemini', in: [CANDID, SEARCH, WRITE] },
+      { name: 'Ollama', in: [CANDID, FORECAST] },
+      { name: 'Hugging Face', note: 'Used in my own learning.' },
+      { name: 'LangChain', in: [FORECAST, ELXSI] },
+      { name: 'LangGraph', note: 'Used at work.' },
+      { name: 'Structured outputs', in: [CANDID, SEARCH] },
+      { name: 'Model routing and failover', in: [CANDID, SEARCH] },
+      { name: 'Evals', in: [CANDID] },
+      { name: 'Langfuse', in: [CANDID] },
+      { name: 'Prompt engineering', in: [CANDID, SEARCH, FORECAST] },
     ],
   },
   {
-    label: 'Frontend & extensions',
-    does: 'React and Next.js apps, Chrome extensions on Manifest V3, and Python running in the browser through WebAssembly.',
-    tools: ['TypeScript', 'JavaScript', 'React', 'Next.js', 'Tailwind CSS', 'Vite', 'WebAssembly', 'Chrome MV3'],
-    proof: [
-      { label: 'yDirect', href: '/work/ydirect/' },
-      { label: 'PyTurbo', href: '/work/pyturbo/' },
-      { label: 'CandidLens', href: '/work/candidlens/' },
+    name: 'Data',
+    tone: 'deep',
+    tools: [
+      { name: 'PostgreSQL', in: [CANDID, SEARCH, FORECAST] },
+      { name: 'pgvector', in: [CANDID] },
+      { name: 'FAISS', in: [FORECAST] },
+      { name: 'MySQL', in: [FORECAST] },
+      { name: 'Redis', in: [FORECAST] },
+      { name: 'Firebase', in: [YDIRECT] },
+      { name: 'Drizzle', in: [CANDID] },
+      { name: 'Neon', in: [CANDID, SEARCH] },
+      { name: 'Supabase', in: [FORECAST] },
     ],
   },
   {
-    label: 'ML & analytics',
-    does: 'Computer vision for a three-factor login, and a scraping-to-Power BI pipeline for cricket selection.',
-    tools: ['PyTorch', 'TensorFlow', 'OpenCV', 'pandas', 'NumPy', 'Jupyter', 'Power BI · DAX'],
-    proof: [
-      { label: '3-Factor Login', href: 'https://github.com/abhay-yemekar/Modern-Online-Banking-Authentication-System-using-AI' },
-      {
-        label: 'CricketStat Pro',
-        href: 'https://github.com/abhay-yemekar/CricketStat-Pro-Data-Engineering-Visualization-Project-Using-Python-and-Power-BI',
-      },
+    name: 'ML and analytics',
+    tone: 'tint',
+    tools: [
+      { name: 'PyTorch' },
+      { name: 'TensorFlow', in: [LOGIN] },
+      { name: 'OpenCV', in: [LOGIN] },
+      { name: 'NumPy', in: [LOGIN] },
+      { name: 'pandas', in: [CRICKET] },
+      { name: 'Jupyter', in: [CRICKET] },
+      { name: 'Power BI and DAX', in: [CRICKET] },
     ],
   },
   {
-    label: 'Ship & operate',
-    does: 'Docker and CI, released to npm and the Chrome Web Store, deployed on Vercel, Render and Cloudflare Pages.',
-    tools: ['Docker', 'GitHub Actions', 'Vercel', 'Render', 'Cloudflare Pages', 'Sentry', 'pytest', 'Playwright', 'npm', 'Git'],
-    proof: [
-      { label: 'CandidLens on npm', href: 'https://www.npmjs.com/package/candidlens' },
-      { label: 'yDirect', href: '/work/ydirect/' },
-      { label: 'PyTurbo', href: 'https://pyturbo.pages.dev' },
+    name: 'Shipping',
+    tone: 'mint',
+    tools: [
+      { name: 'Docker', in: [CANDID, SEARCH, FORECAST] },
+      { name: 'GitHub Actions', in: [CANDID, SEARCH, FORECAST, PYTURBO, YDIRECT, WRITE] },
+      { name: 'Git' },
+      { name: 'Vercel', in: [CANDID, SEARCH] },
+      { name: 'Render', in: [SEARCH, FORECAST] },
+      { name: 'Cloudflare Pages', in: [PYTURBO] },
+      { name: 'Sentry', in: [CANDID, SEARCH] },
+      { name: 'pytest', in: [SEARCH, FORECAST] },
+      { name: 'Playwright', in: [SEARCH, PYTURBO] },
+      { name: 'npm', in: [CANDID] },
     ],
   },
 ]
+
+for (const { tools } of layers) {
+  for (const tool of tools) {
+    for (const place of tool.in ?? []) if (!places[place]) throw new Error(`skills: "${tool.name}" points at "${place}", which isn't on the site`)
+  }
+}

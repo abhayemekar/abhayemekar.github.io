@@ -13,8 +13,8 @@ type NavProps = {
 }
 
 /**
- * The sticky header. It stays in place while you scroll (v4), so the section
- * links and the profile links are always to hand.
+ * The sticky header: the name on the left, every link on the right. It stays in
+ * place while you scroll, so the links are always to hand.
  */
 export function Nav({ page }: NavProps) {
   const onHome = page === 'home'
@@ -22,8 +22,8 @@ export function Nav({ page }: NavProps) {
   return (
     <header className="sticky top-0 z-50 bg-field" data-nav>
       <nav aria-label="Primary" className="u-container">
-        <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
-          <a href={onHome ? '#top' : '/'} className="text-[1.0625rem] font-bold whitespace-nowrap sm:text-[1.125rem] text-fg no-underline">
+        <div className="flex h-16 items-center justify-between gap-2 max-[359px]:gap-0.5 md:gap-4">
+          <a href={onHome ? '#top' : '/'} className="text-body font-bold whitespace-nowrap max-sm:text-[1.0625rem] max-[359px]:text-small text-fg no-underline">
             {profile.name}
           </a>
 
@@ -43,7 +43,6 @@ export function Nav({ page }: NavProps) {
                 </li>
               ))}
             </ul>
-            <span className="mx-2 hidden h-5 w-px bg-border-strong sm:block lg:mx-3" aria-hidden="true" />
             <ProfileLinks />
             <span className="hidden sm:contents">
               <ThemeToggle />

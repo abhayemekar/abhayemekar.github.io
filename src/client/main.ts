@@ -3,6 +3,7 @@
  * prerender, so this only adds behaviour, and the site works fully without it:
  * - the theme toggle and the nav's current section
  * - the lens on the hero and the project tiles, a separate chunk loaded after first paint
+ * - "Check me" and the skills stack, one small chunk each
  * - the CandidLens explainer and the case-page films, separate chunks, where
  *   the page has them
  * - the motion layer (src/client/motion), loaded after first paint when
@@ -53,4 +54,18 @@ const afterFirstPaint = (run: () => void) => {
 if (root.dataset.motion === 'on') afterFirstPaint(syncMotion)
 
 // The lens answers the pointer, so it loads whatever the motion setting.
+const check = document.querySelector<HTMLElement>('[data-check]')
+if (check) {
+  afterFirstPaint(() =>
+    import('./check').then(
+      ({ initCheck }) => initCheck(check),
+      // The game can't run, so show the claims with their answers instead.
+      () => check.setAttribute('data-check', 'open'),
+    ),
+  )
+}
+
+const skills = document.querySelector<HTMLElement>('[data-skills]')
+if (skills) afterFirstPaint(() => void import('./skills').then(({ initSkills }) => initSkills(skills)))
+
 if (document.querySelector('[data-lens-toggle]')) afterFirstPaint(() => void import('./lens').then(({ initLenses }) => initLenses()))

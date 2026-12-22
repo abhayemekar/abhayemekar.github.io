@@ -20,7 +20,6 @@ import { education } from './data/education'
 import * as experience from './data/experience'
 import { hero, homeSeo, profile } from './data/profile'
 import * as projects from './data/projects'
-import * as skills from './data/skills'
 import { renderHead, type PageMeta } from './lib/head'
 import { caseStudyJsonLd, homeJsonLd } from './lib/structured-data'
 import { collectTodos } from './lib/todo'
@@ -132,7 +131,7 @@ export async function renderPage(path: string, template: string): Promise<string
 
 /** Every Todo left in the content, for the prerender's build warnings. */
 export function listTodos() {
-  return collectTodos({ hero, about, caseStudies, education, experience, projects, skills })
+  return collectTodos({ hero, about, caseStudies, education, experience, projects })
 }
 
 /**

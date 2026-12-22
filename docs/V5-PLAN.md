@@ -1,8 +1,8 @@
 # v5 plan: a page you can see inside
 
 Written on 2026-12-22 and updated the same day with the owner's choices.
-Status: **phase 1 is committed on `redesign/v5-lens`; phase 2 is built and waits
-for the owner's OK**.
+Status: **phases 1 and 2 are committed on `redesign/v5-lens`; phase 3 is built and
+waits for the owner's OK**.
 The live site hasn't changed.
 
 - Working mockup: [`mockups/v5/index.html`](mockups/v5/index.html). The bar at the
@@ -91,7 +91,7 @@ three-column list is the alternative.
 
 | Section | v5 |
 |---|---|
-| Header | Same links, on the hero's colour |
+| Header | Name on the left, every link on the right: Projects, Skills, Experience, GitHub, LinkedIn, Resume, then the theme toggle. GitHub and LinkedIn are words from 860px and icons below that (owner's choice, 2026-12-22) |
 | Hero | Full-width headline with the lens; one line with the current job and past companies |
 | Proof | One large sentence with two sourced numbers. The npm figure carries its date |
 | Projects | Five coloured tiles with "See inside" and "Built with" |
@@ -173,6 +173,27 @@ button from code. `clicktest.mjs` now clicks with a real pointer.
 | Steps inside each tile, seven widths from 320 to 1920 | None cut off, no sideways overflow |
 | axe with all six insides open, 360 and 1280, both themes | 0 violations |
 | Lighthouse, home | Phone, median of 3: 99 / 100 / 100 / 100, LCP 1.7 s, CLS 0. Desktop, one run: 100 × 4 |
+
+## Phase 3 results (2026-12-22)
+
+- **Check me:** seven claims, three true and four made up, each settled by a quote
+  copied word for word from the page it links to. The build fails if a quote no
+  longer matches its page (tested by changing one). Two of the mockup's quotes
+  weren't on the pages it named, so they were replaced.
+- **Skills:** the stack, with 57 tools in six layers. Pressing one of 54 shows
+  where it was used, with links. Each project was matched to a real line of code
+  in the public repositories, which removed two wrong matches for ForecastGPT.
+  PyTorch and SSE have no place yet, and Git needs none.
+- Both sections now follow Projects. The one-line descriptions on the old skill
+  cards are gone.
+
+| Check | Result |
+|---|---|
+| Game by mouse and by keyboard | Works. Focus moves to the next button, which reads out the verdict and the quote |
+| Card height, five widths from 320 to 1920 | Never changes during play, so the page doesn't jump |
+| Without JavaScript, or if the script can't load | All seven claims show with their answers and sources |
+| axe while playing, 360 and 1280, both themes | 0 violations |
+| Lighthouse, home | Phone, median of 3: 99 / 100 / 100 / 100, LCP 1.9 s, CLS 0. Desktop, one run: 100 × 4 |
 
 Left for later phases: sections keep the fade-up until phase 4, and the share
 cards and favicon stay orange until phase 5.
