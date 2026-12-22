@@ -1,8 +1,8 @@
 /*
  * Styles for the motion layer. The rule throughout: nothing here hides
  * content unless the thing that reveals it is certain to run.
- * - The JS-built pieces (the card previews, the films) are created by the
- *   layer itself, and the poster or still under each one always stays.
+ * - The films are created by their own script, and the still under each one
+ *   always stays.
  */
 
 /*
@@ -94,62 +94,6 @@ svg[data-draw] [data-edge-label] {
 
 svg[data-draw].is-pending [data-edge-label] {
   opacity: 0;
-}
-
-/* Project cards: the frame firms up and the name underlines on hover. */
-.work-card__frame {
-  transition: border-color var(--duration-base) var(--ease-hover);
-}
-
-.work-title a {
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.18em;
-  transition: text-decoration-color var(--duration-base) var(--ease-hover);
-}
-
-.work-title a:focus-visible {
-  text-decoration-color: var(--color-mark);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .work-card:hover .work-card__frame {
-    border-color: var(--color-border-strong);
-  }
-
-  .work-card:hover .work-title a {
-    text-decoration-color: var(--color-mark);
-  }
-}
-
-/* A card's moving preview over its poster (motion/work-preview.ts). */
-.work-card__preview {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--duration-base) var(--ease-hover),
-    visibility 0s linear var(--duration-base);
-}
-
-.work-card[data-previewing] .work-card__preview.is-ready {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity var(--duration-base) var(--ease-hover),
-    visibility 0s;
-}
-
-@media (forced-colors: active) {
-  .work-card__preview {
-    display: none;
-  }
 }
 
 /*

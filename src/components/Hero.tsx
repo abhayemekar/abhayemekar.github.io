@@ -60,7 +60,7 @@ export function Hero() {
             {hero.secondaryCta.label}
           </a>
           <button type="button" className="u-btn u-btn--ghost" aria-controls="hero-inside" data-lens-toggle>
-            See inside
+            <span data-lens-label>See inside</span>
           </button>
         </div>
       </div>
@@ -69,7 +69,7 @@ export function Hero() {
         <p className="hero__hint">Move the lens over the words</p>
       </div>
 
-      <div id="hero-inside" className="hero__inside" aria-hidden="true" data-lens-inside>
+      <div id="hero-inside" className="lens-inside" aria-hidden="true" data-lens-inside>
         <div className="u-container hero__layer">
           <div className="hero__title hero__title--bones">
             <span aria-hidden="true" className="contents">

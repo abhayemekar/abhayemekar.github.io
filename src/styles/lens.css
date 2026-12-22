@@ -1,10 +1,11 @@
 /*
  * The lens (docs/V5-PLAN.md): a second layer sits exactly over the first and
  * shows how it's made. A circle cut into that layer follows the pointer, and
- * the "See inside" button opens it all the way. src/client/lens.ts moves three
- * custom properties (--x, --y, --r); everything visible is here.
+ * "See inside" opens it all the way. The hero has one, and so has every project
+ * tile (tiles.css). src/client/lens.ts moves three custom properties (--x, --y,
+ * --r); everything visible is here.
  *
- * Without JS the inside layer, the ring and the button don't show, and the hero
+ * Without JS the inside layer, the ring and the buttons don't show, and the page
  * is complete.
  */
 .hero {
@@ -47,7 +48,7 @@
   margin-top: clamp(2rem, 3.2vw, 3rem);
 }
 
-.hero__inside {
+.lens-inside {
   position: absolute;
   inset: 0;
   background-color: var(--color-inside);
@@ -63,8 +64,9 @@
  * near-zero transition on all properties, which leaves the lens a few frames
  * behind itself.
  */
-.hero__inside,
-.hero__inside *,
+.lens-inside,
+.lens-inside *,
+.lens-inside *::before,
 .lens-ring {
   transition-property: none;
 }
@@ -137,11 +139,11 @@
 }
 
 /* Until the lens script is running there is nothing to show or press. */
-.hero:not([data-lens]) :is(.hero__inside, .lens-ring) {
+:is(.hero, .tile__frame):not([data-lens]) :is(.lens-inside, .lens-ring) {
   visibility: hidden;
 }
 
-html:not(.js) [data-lens-toggle] {
+html:not(.js) :is([data-lens-toggle], [data-js-only]) {
   display: none;
 }
 
@@ -199,7 +201,7 @@ html:not(.js) [data-lens-toggle] {
 
 /* Forced colours drop the fills the lens is made of. */
 @media (forced-colors: active) {
-  .hero__inside,
+  .lens-inside,
   .lens-ring,
   .hero__hint,
   [data-lens-toggle] {

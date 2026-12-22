@@ -80,6 +80,12 @@ export type CaseStudy = {
   summary: string
   /** The engineering pattern in a few words, e.g. "Model output as untrusted input". */
   pattern: string
+  /**
+   * The home page tile: its ground (src/styles/tiles.css), and the ids of the
+   * diagram nodes that "See inside" shows, in the order the data takes. They are
+   * the main steps, not all of them; the case page has the whole diagram.
+   */
+  tile: { tone: 'deep' | 'pink' | 'tint' | 'mint' | 'pop'; steps: string[] }
   glance: { role: string | Todo; status: string; license?: string; stack: string[] }
   links: ProjectLink[]
   problem: string
@@ -302,6 +308,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'Scores a resume against a rubric you control. The model quotes its evidence, and code checks the quote is really in the resume before the score counts.',
     pattern: 'The model proposes; code verifies',
+    tile: { tone: 'deep', steps: ['resume', 'score', 'locate', 'span', 'overall'] },
     explainer: true,
     glance: {
       role: 'Solo',
@@ -405,6 +412,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A topic in, a researched draft out. The model picks source passages by ID and returns structured JSON; code owns the quotes, the HTML and the sanitising.',
     pattern: 'Model output as untrusted input',
+    tile: { tone: 'pink', steps: ['select', 'check', 'write', 'render', 'sanitise'] },
     glance: {
       role: 'Solo',
       status: 'Free public beta',
@@ -493,6 +501,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'Quarterly results and earnings calls in, a structured outlook out. Code extracts the numbers; the model writes the narrative from inputs it is handed.',
     pattern: 'Code extracts the numbers',
+    tile: { tone: 'tint', steps: ['fetch', 'extract', 'rag', 'write', 'parse'] },
     glance: {
       role: 'Solo',
       status: 'Live on a free tier · Indian listed companies',
@@ -577,6 +586,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A published Chrome extension for reusable snippets and prompts. Copying stays on the device; anything that touches the cloud is authorised by the server, not the UI.',
     pattern: 'The server is the authorisation boundary',
+    tile: { tone: 'mint', steps: ['panel', 'signin', 'auth', 'functions', 'store'] },
     glance: {
       role: 'Solo',
       status: 'v1.3.5 · 1 Nov 2026 · Chrome Web Store',
@@ -666,6 +676,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A Turbo C++ 3.0-style IDE that runs Python 3.14 in the browser through Pyodide: no install, no server, no account. An early build, live and open source.',
     pattern: 'Code runs on its own origin',
+    tile: { tone: 'pop', steps: ['files', 'desktop', 'map', 'relay', 'worker'] },
     glance: {
       role: 'Solo',
       status: 'Early build · not yet v1',

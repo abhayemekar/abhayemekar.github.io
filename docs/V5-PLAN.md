@@ -1,7 +1,8 @@
 # v5 plan: a page you can see inside
 
 Written on 2026-12-22 and updated the same day with the owner's choices.
-Status: **phase 1 is built on `redesign/v5-lens` and waits for the owner's OK**.
+Status: **phase 1 is committed on `redesign/v5-lens`; phase 2 is built and waits
+for the owner's OK**.
 The live site hasn't changed.
 
 - Working mockup: [`mockups/v5/index.html`](mockups/v5/index.html). The bar at the
@@ -154,13 +155,30 @@ phase that's open at the time. **Writing** is its own project after launch.
 | Weight | Fonts 83 KiB (was 117). Script 1.9 kB at load and 3.0 kB after |
 | Without JavaScript, and with animations off | The hero is complete; the lens jumps instead of gliding |
 
-Left for later phases: projects keep the hover video until phase 2, sections keep
-the fade-up until phase 4, and the share cards and favicon stay orange until
-phase 5.
+One bug got through the first check and was fixed before the commit: the lens sat
+over the hero's buttons and swallowed mouse clicks. The check had pressed the
+button from code. `clicktest.mjs` now clicks with a real pointer.
+
+## Phase 2 results (2026-12-22)
+
+- Five tiles, each with its own ground, in a 7/5, 5/7, full-width grid.
+- "See inside" shows five main steps, taken by id from the case study's own
+  architecture diagram. The build fails if a step isn't in the diagram.
+- "Built with" is the stack line the case study already had.
+- The hover videos are gone, with their files (0.7 MB). The case-page films stay.
+
+| Check | Result |
+|---|---|
+| Real mouse, animations on and off | The lens follows, the button opens and closes, and a click on the screenshot opens the case study |
+| Steps inside each tile, seven widths from 320 to 1920 | None cut off, no sideways overflow |
+| axe with all six insides open, 360 and 1280, both themes | 0 violations |
+| Lighthouse, home | Phone, median of 3: 99 / 100 / 100 / 100, LCP 1.7 s, CLS 0. Desktop, one run: 100 × 4 |
+
+Left for later phases: sections keep the fade-up until phase 4, and the share
+cards and favicon stay orange until phase 5.
 
 ## Still assumed
 
 | Question | Plan |
 |---|---|
-| Hover video on project cards | Replaced by the lens in phase 2; films stay on the case pages |
 | Dark theme | Kept. Its colours are in; phase 5 checks every page in it |

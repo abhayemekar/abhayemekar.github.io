@@ -2,13 +2,15 @@
 @import './fonts.css';
 @import './motion.css';
 @import './lens.css';
+@import './tiles.css';
 
 /*
  * v5 tokens: "Monsoon" (docs/V5-PLAN.md). Mint ground for the header and hero,
  * deep green ink, kokum for text accents and marks, pink for the evidence wash.
  *
  * - field: the coloured ground. Text on it is fg or fg-muted, never fg-subtle.
- * - inside / on-inside / line: what the lens shows (src/styles/lens.css).
+ * - inside / on-inside / line / on-line: what the lens shows (src/styles/lens.css).
+ * - The project tiles redefine the text tokens for their own grounds (tiles.css).
  *
  * Light is the default. The dark version sits behind the toggle
  * (data-theme="dark"); there the lens inverts, so inside is the light mint.
@@ -33,6 +35,7 @@
   --color-inside: #06302a;
   --color-on-inside: #dcf7e5;
   --color-line: #ff9cc2;
+  --color-on-line: #06302a;
   color-scheme: light;
 }
 
@@ -53,6 +56,7 @@
   --color-inside: #97e0b2;
   --color-on-inside: #06302a;
   --color-line: #b5124f;
+  --color-on-line: #ffffff;
   color-scheme: dark;
 }
 
@@ -372,6 +376,12 @@
   .u-btn:active {
     translate: none;
     box-shadow: none;
+  }
+
+  .u-btn--small {
+    min-height: 44px;
+    padding-inline: 1.125rem;
+    font-size: var(--text-small);
   }
 
   /* Secondary action: the same key, outlined. */

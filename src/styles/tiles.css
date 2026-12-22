@@ -1,0 +1,283 @@
+/*
+ * The project tiles (docs/V5-PLAN.md, phase 2). Each tile has a tone: it sets
+ * the ground and redefines the text tokens inside it, so every shared piece
+ * (links, buttons, meta text) follows along. All pairs clear AA in both themes.
+ */
+.tiles {
+  display: grid;
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 1.6vw, 1.5rem);
+  border-radius: 24px;
+  background-color: var(--tile);
+  color: var(--color-fg);
+  scroll-margin-top: 5rem;
+}
+
+.tile[data-tone='deep'] {
+  --tile: #06302a;
+  --color-fg: #dcf7e5;
+  --color-fg-muted: #a8ccbc;
+  --color-fg-subtle: #a8ccbc;
+  --color-mark: #ff9cc2;
+  --color-ring: #dcf7e5;
+  --color-bg: #06302a;
+}
+
+.tile[data-tone='pink'] {
+  --tile: #ffc6da;
+  --color-fg-subtle: #3b5c55;
+  --color-mark: #b5124f;
+}
+
+.tile[data-tone='tint'] {
+  --tile: var(--color-bg-2);
+  --color-fg-subtle: var(--color-fg-muted);
+}
+
+/* The same in both themes: bright grounds with their own text. */
+.tile[data-tone='mint'] {
+  --tile: #97e0b2;
+  --color-fg: #06302a;
+  --color-fg-muted: #2c4d46;
+  --color-fg-subtle: #2c4d46;
+  --color-mark: #b5124f;
+  --color-ring: #06302a;
+  --color-bg: #97e0b2;
+}
+
+.tile[data-tone='pop'] {
+  --tile: #b5124f;
+  --color-fg: #ffffff;
+  --color-fg-muted: #ffe3ec;
+  --color-fg-subtle: #ffe3ec;
+  --color-mark: #ffc6da;
+  --color-ring: #ffffff;
+  --color-bg: #b5124f;
+}
+
+:root[data-theme='dark'] .tile[data-tone='deep'] {
+  --tile: #0b332c;
+}
+
+:root[data-theme='dark'] .tile[data-tone='pink'] {
+  --tile: #5b2a41;
+  --color-fg: #ffe9f1;
+  --color-fg-muted: #ecc6d5;
+  --color-fg-subtle: #ecc6d5;
+  --color-mark: #ff9cc2;
+  --color-ring: #ffe9f1;
+}
+
+:root[data-theme='dark'] .tile[data-tone='tint'] {
+  --tile: #0f4239;
+}
+
+@media (min-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .tile {
+    grid-column: span 5;
+  }
+
+  .tile:nth-child(4n + 1),
+  .tile:nth-child(4n) {
+    grid-column: span 7;
+  }
+
+  /* The last one closes the grid: a full row, picture beside text. */
+  .tile:nth-child(5):last-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 2.5vw, 2.25rem);
+    align-items: end;
+  }
+
+  .tile:nth-child(5):last-child .tile__text {
+    margin-top: 0;
+  }
+}
+
+/* The frame takes the row's spare height, so two tiles side by side end level. */
+.tile__frame {
+  position: relative;
+  flex: 1 0 auto;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  background-color: var(--color-inside);
+  container-type: size;
+}
+
+.tile__shot,
+.tile__shot img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tile__shot img {
+  object-fit: cover;
+  object-position: top left;
+}
+
+.tile__text {
+  margin-top: 1.1rem;
+}
+
+.tile__name {
+  display: inline-block;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color var(--duration-fast) var(--ease-hover);
+}
+
+.tile__name:hover,
+.tile__name:focus-visible {
+  text-decoration-color: var(--color-mark);
+}
+
+/* Inside: the pattern, then the main steps, in the diagrams' own grammar. */
+.tile__inside {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.tile__pattern {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.tile__steps {
+  display: grid;
+  gap: 1rem;
+  width: min(440px, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile__steps > li {
+  position: relative;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  justify-content: center;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--color-on-inside);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tile__steps small {
+  font-size: 0.9375rem;
+  font-weight: 450;
+}
+
+/* The line from one step to the next. */
+.tile__steps > li + li::before {
+  content: '';
+  position: absolute;
+  top: calc(-1rem - 2px);
+  left: 50%;
+  height: 1rem;
+  border-left: 2px solid var(--color-line);
+}
+
+.tile__steps > li[data-kind='llm'] {
+  border-style: dashed;
+}
+
+.tile__steps > li[data-kind='data'] {
+  border-radius: 999px;
+}
+
+.tile__steps > li[data-hot] {
+  border-color: var(--color-line);
+  background-color: var(--color-line);
+  color: var(--color-on-line);
+}
+
+/* A small frame keeps the step names and drops the detail. */
+@container (max-height: 304px) or (max-width: 380px) {
+  .tile__inside {
+    gap: 0.6rem;
+    padding: 0.6rem;
+  }
+
+  .tile__pattern {
+    font-size: 1rem;
+  }
+
+  .tile__steps {
+    gap: 0.5rem;
+  }
+
+  .tile__steps > li {
+    padding: 0.3rem 0.75rem;
+  }
+
+  .tile__steps > li + li::before {
+    top: calc(-0.5rem - 2px);
+    height: 0.5rem;
+  }
+
+  .tile__steps small {
+    display: none;
+  }
+}
+
+/* A tile's ring shows only while the lens is under the mouse. */
+.tile .lens-ring {
+  box-shadow:
+    0 0 0 6px var(--color-inside),
+    0 0 0 8px var(--color-on-inside);
+  opacity: 0;
+}
+
+.tile__frame[data-lens='live'] .lens-ring {
+  opacity: 1;
+}
+
+@media (max-width: 899px) {
+  .tile__frame {
+    flex: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .tile__frame {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+@media (max-width: 379px) {
+  .tile__frame {
+    aspect-ratio: 1;
+  }
+}
